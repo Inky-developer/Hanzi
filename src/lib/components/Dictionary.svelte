@@ -1,12 +1,13 @@
 <script lang="ts">
 	import Search from '$lib/components/Search.svelte';
 	import WordPanel from '$lib/components/WordPanel.svelte';
-	import type { DictEntry } from '$lib/dictionary/types';
 	import { asset } from '$app/paths';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
 	import { EMPTY_DICTIONARY } from '$lib/dictionary/dictionary';
+	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 
-	const { entry }: { entry: DictEntry | null } = $props();
+	const { word }: { word: string } = $props();
+	const entry = $derived(dictionary().lookup(word));
 
 	let search: Search;
 	const onKeyDown = (e: KeyboardEvent): void => {
@@ -37,8 +38,11 @@
 						<p class="animate-pulse">Loading...</p>
 					{:else}
 						<img src={asset('/icon.svg')} alt="app icon" class="mx-auto mb-4 size-16" />
-						<p class="font-serif text-lg text-paper-700 dark:text-paper-200">Search dictionary</p>
-						<p class="mt-1.5 text-sm">Start by searching for a word</p>
+						<p class="font-serif text-lg text-paper-700 dark:text-paper-200">Not found</p>
+						<p class="mt-1.5 text-sm">
+							'<ClickableHanziText text={word} current={null} />' could not be found in the
+							dictionary
+						</p>
 					{/if}
 				</div>
 			</div>
