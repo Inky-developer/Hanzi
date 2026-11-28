@@ -19,14 +19,24 @@
 		symbolOfTheDay = commonHanzi[localDayNumber(new Date()) % commonHanzi.length];
 	});
 
-	const links = [
-		{ href: resolve('/'), label: 'Dictionary', prefix: '/dict' },
-		{ href: resolve('/segmentation'), label: 'Reader', prefix: '/segmentation' },
-		{ href: resolve('/about'), label: 'About', prefix: '/about' }
-	];
+	const dictionary = { href: resolve('/'), label: 'Dictionary' };
+	const reader = { href: resolve('/segmentation'), label: 'Reader' };
+	const about = { href: resolve('/about'), label: 'About' };
+	const links = [dictionary, reader, about];
 
-	const activePage = (route: RouteId) =>
-		links.find(({ prefix }) => route.startsWith(prefix)) ?? links[0];
+	type AppRouteId = Extract<RouteId, `/(app)${string}`>;
+	const activeLinkByRoute: Record<AppRouteId, (typeof links)[number]> = {
+		'/(app)': dictionary,
+		'/(app)/dict': dictionary,
+		'/(app)/dict/[word]': dictionary,
+		'/(app)/segmentation': reader,
+		'/(app)/segmentation/[text]': reader,
+		'/(app)/about': about
+	};
+
+	const activeLink = $derived(
+		page.route.id === null ? undefined : activeLinkByRoute[page.route.id as AppRouteId]
+	);
 
 	let dialog: HTMLDialogElement;
 	afterNavigate(() => dialog.close());
@@ -54,7 +64,7 @@
 		<nav class="ml-auto flex items-center">
 			<ul class="flex items-center gap-1">
 				{#each links as link (link.href)}
-					{@const current = page.route.id !== null && activePage(page.route.id) === link}
+					{@const current = activeLink === link}
 					<li>
 						<a
 							href={link.href}
