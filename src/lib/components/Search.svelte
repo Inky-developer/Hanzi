@@ -93,8 +93,7 @@
 		return SEARCH_MODES[(currentIndex + 1) % SEARCH_MODES.length];
 	};
 
-	const onClickModeToggle = (e: Event) => {
-		e.preventDefault();
+	const onClickModeToggle = () => {
 		return (search.mode = nextMode());
 	};
 
@@ -148,6 +147,7 @@
 		<button
 			type="button"
 			onclick={onClickModeToggle}
+			onpointerdown={(e) => e.preventDefault()}
 			class="shrink-0 rounded-lg border border-paper-200 bg-white p-2 text-sm text-paper-400 shadow-sm transition outline-none hover:bg-paper-100 focus-visible:border-ink-500 focus-visible:ring-3 focus-visible:ring-ink-500/30 dark:border-paper-700 dark:bg-black/20 dark:hover:bg-paper-800/60"
 		>
 			<span class="grid size-[1lh] place-items-center">{PROMPTS[mode].short}</span>
