@@ -6,9 +6,9 @@ import {
 	type Meaning,
 	type StrokeData,
 	type Word
-} from '../../src/lib/dictionary/types.ts';
+} from '$lib/dictionary/types';
 import readLines from './readLines.ts';
-import { isNonEmpty, type NonEmpty, nonEmpty } from '../../src/lib/utils/types.ts';
+import { isNonEmpty, type NonEmpty, nonEmpty } from '$lib/utils/types';
 
 type StrokedHanzi = Hanzi & { strokeData?: StrokeData };
 

@@ -1,4 +1,5 @@
 import type { NonEmpty } from '$lib/utils/types';
+import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
 
 export type DictEntry = ({ type: 'word' } & Word) | ({ type: 'hanzi' } & Hanzi);
 
@@ -27,6 +28,7 @@ export type Common = {
 	 */
 	wordFrequency: number;
 	hskLevel?: number;
+	exampleSentences?: NonEmpty<ExampleSentence>;
 };
 
 export type Word = Common;

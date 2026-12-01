@@ -7,9 +7,9 @@
 		"node": ">=22.18"
 	},
 	"scripts": {
-		"predev": "node scripts/preprocess.ts",
+		"predev": "tsx scripts/preprocess.ts",
 		"dev": "vite dev",
-		"prebuild": "node scripts/preprocess.ts",
+		"prebuild": "tsx scripts/preprocess.ts",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
@@ -39,6 +39,7 @@
 		"svelte": "^5.56.1",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.0",
+		"tsx": "^4.23.15",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "8.3.3",

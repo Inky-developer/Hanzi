@@ -117,10 +117,9 @@ await Promise.all([downloadFullDictionary(), downloadExampleSentences()]);
 await joinExampleSentences(EXAMPLE_SENTENCE_SOURCES, COMBINED_SENTENCES_PATH);
 
 const { entries, strokes } = await preprocessDictEntries(COMBINED_PATH);
-const exampleSentences = preprocessExampleSentences(COMBINED_SENTENCES_PATH, entries);
+const entriesWithSentences = preprocessExampleSentences(COMBINED_SENTENCES_PATH, entries);
 mkdirSync('static/generated', { recursive: true });
 await Promise.all([
-	writeFile('static/generated/data.json', JSON.stringify(entries)),
-	writeFile('static/generated/strokes.json', JSON.stringify(strokes)),
-	writeFile('static/generated/example_sentences.json', JSON.stringify(exampleSentences))
+	writeFile('static/generated/data.json', JSON.stringify(entriesWithSentences)),
+	writeFile('static/generated/strokes.json', JSON.stringify(strokes))
 ]);

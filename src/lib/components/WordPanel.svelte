@@ -98,8 +98,10 @@
 				<ClickableHanziText text={entry.characterHint} current={entry} />
 			</DictionarySection>
 		{/if}
-		<DictionarySection title="Example sentences" fullWidth>
-			<ExampleSentences text={entry.text} />
-		</DictionarySection>
+		{#if entry.exampleSentences}
+			<DictionarySection title="Example sentences" fullWidth>
+				<ExampleSentences sentences={entry.exampleSentences} />
+			</DictionarySection>
+		{/if}
 	</div>
 </article>

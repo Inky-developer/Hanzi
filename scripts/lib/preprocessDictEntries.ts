@@ -1,4 +1,4 @@
-import type { DictEntry, KeyedStrokeData } from '../../src/lib/dictionary/types.ts';
+import type { DictEntry, KeyedStrokeData } from '$lib/dictionary/types';
 import parseHanzi, { type StrokedDictEntry } from './parseDicts.ts';
 
 export type Result = {
