@@ -5,6 +5,7 @@
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
 	import Speaker from '$lib/components/Speaker.svelte';
+	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
 
 	const { entry }: { entry: DictEntry } = $props();
 
@@ -97,5 +98,8 @@
 				<ClickableHanziText text={entry.characterHint} current={entry} />
 			</DictionarySection>
 		{/if}
+		<DictionarySection title="Example sentences" fullWidth>
+			<ExampleSentences text={entry.text} />
+		</DictionarySection>
 	</div>
 </article>

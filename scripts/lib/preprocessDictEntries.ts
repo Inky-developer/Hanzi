@@ -23,7 +23,7 @@ const splitData = (combined: StrokedDictEntry[]): Result => {
 	return { entries, strokes };
 };
 
-export const preprocess = async (dictPath: string): Promise<Result> => {
+export const preprocessDictEntries = async (dictPath: string): Promise<Result> => {
 	const combinedData = await parseHanzi(dictPath);
 	return splitData(combinedData);
 };
