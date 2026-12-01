@@ -13,7 +13,10 @@
 	const localDayNumber = (date: Date): number =>
 		Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MILLISECONDS_PER_DAY;
 
-	let symbolOfTheDay = $state('');
+	let symbolOfTheDay = $state<string | null>(null);
+	const symbolOfTheDayURL = $derived(
+		symbolOfTheDay !== null ? resolve('/(app)/dict/[word]', { word: symbolOfTheDay }) : resolve('/')
+	);
 
 	onMount(() => {
 		symbolOfTheDay = commonHanzi[localDayNumber(new Date()) % commonHanzi.length];
@@ -46,7 +49,7 @@
 	class="sticky top-0 z-10 border-b border-paper-200 bg-white/70 backdrop-blur-md dark:border-paper-800 dark:bg-black/30"
 >
 	<div class="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3 sm:px-6">
-		<a href={resolve('/')} class="group flex items-center gap-2.5">
+		<a href={symbolOfTheDayURL} class="group flex items-center gap-2.5">
 			<span
 				class="grid size-8 place-items-center rounded-lg bg-ink-600 font-serif text-lg leading-none font-semibold text-white shadow-sm"
 				aria-hidden="true">{symbolOfTheDay}</span
