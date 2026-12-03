@@ -171,7 +171,7 @@
 		</p>
 	{/if}
 
-	<ol class="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 max-md:max-h-64">
+	<ol class="scroll-thin min-h-0 flex-1 overflow-y-auto p-1.5 max-md:max-h-64">
 		{#each shown as result (result.text)}
 			{@const active = isSelected(result)}
 			<li>
