@@ -38,7 +38,7 @@ const sentenceQuality = (dictionary: Dictionary, segments: string[]): number => 
 const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): ExampleSentence[] => {
 	const chosenSentences: ExampleSentence[] = [];
 
-	const candidates = sentences.map(({ sentence, segmentation, quality }) => ({
+	let candidates = sentences.map(({ sentence, segmentation, quality }) => ({
 		sentence,
 		quality,
 		segmentation
@@ -49,6 +49,10 @@ const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): Exa
 		if (chosen === undefined) {
 			break;
 		}
+		// Some sentences are translated into multiple variants of chinese, but have the same english.
+		candidates = candidates.filter(
+			(candidate) => candidate.sentence.english !== chosen.sentence.english
+		);
 
 		chosenSentences.push(chosen.sentence);
 
