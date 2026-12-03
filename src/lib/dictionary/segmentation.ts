@@ -1,4 +1,5 @@
-import { type Dictionary, textMatchLength } from '$lib/dictionary/dictionary';
+import { type Dictionary } from '$lib/dictionary/dictionary';
+import type { DictEntry } from '$lib/dictionary/types';
 
 type Edge = { successorIndex: number; cost: number };
 
@@ -7,30 +8,45 @@ type SegmentationGraph = {
 	edges: Edge[][];
 };
 
+type WordCandidate = {
+	candidate: DictEntry | null;
+	length: number;
+};
+const findWordCandidates = (
+	dictionary: Dictionary,
+	chars: string[],
+	start: number
+): WordCandidate[] => {
+	const candidates: WordCandidate[] = [];
+	const maxCandidateLength = Math.min(dictionary.maxEntryLength(), chars.length - start);
+	let candidate = '';
+	for (let i = 0; i < maxCandidateLength; i++) {
+		candidate += chars[start + i];
+		const entry = dictionary.lookup(candidate);
+		if (i == 0 || entry != null) {
+			candidates.push({ candidate: entry, length: i + 1 });
+		}
+	}
+	return candidates;
+};
+
 const buildSegmentationGraph = (dictionary: Dictionary, text: string): SegmentationGraph => {
 	const nodes = Array.from(text);
-	// End node, not included in the final output
-	nodes.push('\0');
-	const edges: Edge[][] = Array.from({ length: nodes.length }, () => []);
+	const edges: Edge[][] = Array.from({ length: nodes.length + 1 }, () => []);
 
 	nodes.forEach((_, index) => {
-		// TODO: optimize
 		// TODO: Also include traditional characters
-		const candidates = new Set(
-			dictionary.entries.map((entry) => index + textMatchLength(entry.text, text.substring(index)))
-		);
-		if (index < nodes.length - 1) {
-			candidates.add(index + 1);
-		}
-		candidates.delete(index);
-		candidates.forEach((candidate) => {
-			const text = nodes.slice(index, candidate).join('');
+		const candidates = findWordCandidates(dictionary, nodes, index);
+		candidates.forEach(({ candidate, length }) => {
 			// The fallback is arbitrary. Any small value that works inside a log should be fine.
-			const cost = Math.log(dictionary.lookup(text)?.wordFrequency ?? 1e-15);
-			edges[index].push({ successorIndex: candidate, cost: cost });
+			const cost = Math.log(candidate?.wordFrequency ?? 1e-15);
+			const successorIndex = index + length;
+			edges[index].push({ successorIndex, cost });
 		});
 	});
 
+	// End node, not included in the final output
+	nodes.push('\0');
 	return { nodes, edges };
 };
 
