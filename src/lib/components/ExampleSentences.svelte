@@ -9,7 +9,7 @@
 
 <div class="grid grid-cols-2 gap-y-2">
 	{#each sentences as sentence, index (index)}
-		<span class="text-xl"><ClickableHanziText text={sentence.chinese} {current} /></span>
+		<span><ClickableHanziText text={sentence.chinese} {current} /></span>
 		<span>{sentence.english}</span>
 	{/each}
 </div>

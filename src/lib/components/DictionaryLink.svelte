@@ -12,7 +12,7 @@
 {#snippet link(entryText: string)}
 	<a
 		href={getEntryURL(entryText)}
-		class="text-ink-600 not-italic underline decoration-ink-600/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-500 dark:text-ink-300 dark:decoration-ink-300/30"
+		class="text-lg text-ink-600 not-italic underline decoration-ink-600/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-500 dark:text-ink-300 dark:decoration-ink-300/30"
 		>{text}</a
 	>
 {/snippet}
@@ -35,5 +35,5 @@
 		{@render link(entry.text)}
 	{/if}
 {:else}
-	<span class="not-italic">{text}</span>
+	<span class="text-lg not-italic">{text}</span>
 {/if}
