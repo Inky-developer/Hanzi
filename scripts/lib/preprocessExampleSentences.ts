@@ -26,6 +26,8 @@ const sentenceQuality = (dictionary: Dictionary, entry: string, segments: string
 		.filter((word) => word !== entry)
 		.map((it) => dictionary.lookup(it))
 		.filter((it) => it !== null);
+	if (relevantWords.length === 0) return -10;
+
 	const probabilityLog = relevantWords.map((entry) => {
 		const frequency = entry.wordFrequency;
 		return Math.log(frequency);
