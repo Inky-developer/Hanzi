@@ -8,49 +8,95 @@ import { nonEmpty } from '$lib/utils/types';
 type SegmentedSentence = {
 	segmentation: string[];
 	sentence: ExampleSentence;
+	quality: number;
 };
+
+// Cost for sentence quality per word
+const WORD_COUNT_COST = Math.log(10) / 10;
+// Cost for a subsequent sentence reusing words of a previous sentence, per word
+const REPEATED_WORD_COST = Math.log(3);
+// Cost for sentences that are not longer than the previously chosen sentence
+const NOT_LONGER_COST = Math.log(3) / 2;
 
 /**
  * Rates sentences according to their estimated usefulness in the dictionary.
  * Sentences with simpler words are rated higher.
  */
-const sentenceQuality = (dictionary: Dictionary, sentence: SegmentedSentence): number => {
-	let knownChars = 0;
-	const probabilityLog = sentence.segmentation.map((segment) => {
-		const frequency = dictionary.lookup(segment)?.wordFrequency;
-		knownChars += frequency ? 1 : 0;
-		return frequency ? Math.log(frequency) : 0;
+const sentenceQuality = (dictionary: Dictionary, segments: string[]): number => {
+	const knownWords = segments.map((it) => dictionary.lookup(it)).filter((it) => it !== null);
+	const probabilityLog = knownWords.map((entry) => {
+		const frequency = entry.wordFrequency;
+		return Math.log(frequency);
 	});
-	const probability = probabilityLog.reduce((acc, prob) => acc + prob, 0);
-	return probability / knownChars;
+	const probability = Math.min(...probabilityLog);
+	return probability - knownWords.length * WORD_COUNT_COST;
 };
 
-const filterAndSortSentences = (
-	dictionary: Dictionary,
-	sentences: SegmentedSentence[]
-): ExampleSentence[] => {
-	const sorted = sentences.sort(
-		(a, b) => sentenceQuality(dictionary, b) - sentenceQuality(dictionary, a)
-	);
-	return sorted.slice(0, EXAMPLE_SENTENCES_PER_ENTRY).map(({ sentence }) => sentence);
+// Chooses the highest rated sentences according to their quality field,
+// and tries to avoid choosing similar sentences by adding penalties for using words of
+// previously chosen sentences
+const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): ExampleSentence[] => {
+	const chosenSentences: ExampleSentence[] = [];
+
+	const candidates = sentences.map(({ sentence, segmentation, quality }) => ({
+		sentence,
+		quality,
+		segmentation
+	}));
+	for (let i = 0; i < EXAMPLE_SENTENCES_PER_ENTRY; i++) {
+		candidates.sort((a, b) => a.quality - b.quality);
+		const chosen = candidates.pop();
+		if (chosen === undefined) {
+			break;
+		}
+
+		chosenSentences.push(chosen.sentence);
+
+		const usedWords: Set<string> = new Set();
+		chosen.segmentation.forEach((segment) => {
+			const shouldCount = /\p{Script=Han}/u.test(segment);
+			if (shouldCount) {
+				usedWords.add(segment);
+			}
+		});
+
+		candidates.forEach((candidate) => {
+			const numRepeated = candidate.segmentation.reduce(
+				(acc, text) => acc + (text !== entryText && usedWords.has(text) ? 1 : 0),
+				0
+			);
+			let penalty = -numRepeated * REPEATED_WORD_COST;
+			if (candidate.segmentation.length <= chosen.segmentation.length) {
+				penalty -= NOT_LONGER_COST;
+			}
+			candidate.quality += penalty;
+		});
+	}
+
+	return chosenSentences;
 };
 
 const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): DictEntry[] => {
-	const segmented: SegmentedSentence[] = sentences.map((sentence) => ({
-		segmentation: segmentText(dictionary, sentence.chinese),
-		sentence
-	}));
+	const segmented: SegmentedSentence[] = sentences.map((sentence) => {
+		const segments = segmentText(dictionary, sentence.chinese);
+		return {
+			segmentation: segments,
+			sentence,
+			quality: sentenceQuality(dictionary, segments)
+		};
+	});
 
 	const byWord: Map<string, SegmentedSentence[]> = new Map();
 	segmented.forEach((sentence) => {
-		sentence.segmentation.forEach((part) => {
+		const uniqueSegments = [...new Set(sentence.segmentation)];
+		uniqueSegments.forEach((part) => {
 			const existing = byWord.get(part) ?? [];
 			existing.push(sentence);
 			byWord.set(part, existing);
 		});
 	});
 	return dictionary.entries.map((entry) => {
-		const matchingSentences = filterAndSortSentences(dictionary, byWord.get(entry.text) ?? []);
+		const matchingSentences = chooseSentences(entry.text, byWord.get(entry.text) ?? []);
 		return { ...entry, exampleSentences: nonEmpty(matchingSentences) };
 	});
 };
