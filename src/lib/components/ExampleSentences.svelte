@@ -5,7 +5,7 @@
 	const { sentences }: { sentences: ExampleSentence[] } = $props();
 </script>
 
-<div class="grid grid-cols-2">
+<div class="grid grid-cols-2 gap-y-2">
 	{#each sentences as sentence, index (index)}
 		<span><ClickableHanziText text={sentence.chinese} current={null} /></span>
 		<span>{sentence.english}</span>
