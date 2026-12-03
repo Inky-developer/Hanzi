@@ -9,7 +9,9 @@ type Index = {
 
 export class Dictionary {
 	constructor(
+		// entries, sorted descending by frequency
 		readonly entries: DictEntry[],
+		private _maxEntryLength: number | null,
 		// Index chinese -> index
 		private readonly wordIndex: Map<string, number>,
 		// Index pinyin -> index
@@ -30,7 +32,7 @@ export class Dictionary {
 			return index;
 		};
 
-		return new Dictionary(data, buildWordIndex(data), null, null);
+		return new Dictionary(data, null, buildWordIndex(data), null, null);
 	}
 
 	private buildIndex = (getKey: (entry: DictEntry) => string[]): Index[] => {
@@ -64,6 +66,8 @@ export class Dictionary {
 
 	private getPinyinIndex = (): Index[] => (this.pinyinIndex ??= this.buildPinyinIndex());
 	private getEnglishIndex = (): Index[] => (this.englishIndex ??= this.buildEnglishIndex());
+	maxEntryLength = (): number =>
+		(this._maxEntryLength ??= Math.max(...this.entries.map((it) => Array.from(it.text).length)));
 
 	buildCaches = (): void => {
 		this.getPinyinIndex();

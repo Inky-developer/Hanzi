@@ -1,0 +1,116 @@
+import { EXAMPLE_SENTENCES_PER_ENTRY, type ExampleSentence } from '$lib/dictionary/exampleSentence';
+import type { DictEntry } from '$lib/dictionary/types';
+import { readFileSync } from 'fs';
+import { segmentText } from '$lib/dictionary/segmentation';
+import { Dictionary } from '$lib/dictionary/dictionary';
+import { nonEmpty } from '$lib/utils/types';
+
+type SegmentedSentence = {
+	segmentation: string[];
+	sentence: ExampleSentence;
+	quality: number;
+};
+
+// Cost for sentence quality per word
+const WORD_COUNT_COST = Math.log(10) / 10;
+// Cost for a subsequent sentence reusing words of a previous sentence, per word
+const REPEATED_WORD_COST = Math.log(3);
+// Cost for sentences that are not longer than the previously chosen sentence
+const NOT_LONGER_COST = Math.log(3) / 2;
+
+/**
+ * Rates sentences according to their estimated usefulness in the dictionary.
+ * Sentences with simpler words are rated higher.
+ */
+const sentenceQuality = (dictionary: Dictionary, segments: string[]): number => {
+	const knownWords = segments.map((it) => dictionary.lookup(it)).filter((it) => it !== null);
+	const probabilityLog = knownWords.map((entry) => {
+		const frequency = entry.wordFrequency;
+		return Math.log(frequency);
+	});
+	const probability = Math.min(...probabilityLog);
+	return probability - knownWords.length * WORD_COUNT_COST;
+};
+
+// Chooses the highest rated sentences according to their quality field,
+// and tries to avoid choosing similar sentences by adding penalties for using words of
+// previously chosen sentences
+const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): ExampleSentence[] => {
+	const chosenSentences: ExampleSentence[] = [];
+
+	let candidates = sentences.map(({ sentence, segmentation, quality }) => ({
+		sentence,
+		quality,
+		segmentation
+	}));
+	for (let i = 0; i < EXAMPLE_SENTENCES_PER_ENTRY; i++) {
+		candidates.sort((a, b) => a.quality - b.quality);
+		const chosen = candidates.pop();
+		if (chosen === undefined) {
+			break;
+		}
+		// Some sentences are translated into multiple variants of chinese, but have the same english.
+		candidates = candidates.filter(
+			(candidate) => candidate.sentence.english !== chosen.sentence.english
+		);
+
+		chosenSentences.push(chosen.sentence);
+
+		const usedWords: Set<string> = new Set();
+		chosen.segmentation.forEach((segment) => {
+			const shouldCount = /\p{Script=Han}/u.test(segment);
+			if (shouldCount) {
+				usedWords.add(segment);
+			}
+		});
+
+		candidates.forEach((candidate) => {
+			const numRepeated = candidate.segmentation.reduce(
+				(acc, text) => acc + (text !== entryText && usedWords.has(text) ? 1 : 0),
+				0
+			);
+			let penalty = -numRepeated * REPEATED_WORD_COST;
+			if (candidate.segmentation.length <= chosen.segmentation.length) {
+				penalty -= NOT_LONGER_COST;
+			}
+			candidate.quality += penalty;
+		});
+	}
+
+	return chosenSentences;
+};
+
+const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): DictEntry[] => {
+	const segmented: SegmentedSentence[] = sentences.map((sentence) => {
+		const segments = segmentText(dictionary, sentence.chinese);
+		return {
+			segmentation: segments,
+			sentence,
+			quality: sentenceQuality(dictionary, segments)
+		};
+	});
+
+	const byWord: Map<string, SegmentedSentence[]> = new Map();
+	segmented.forEach((sentence) => {
+		const uniqueSegments = [...new Set(sentence.segmentation)];
+		uniqueSegments.forEach((part) => {
+			const existing = byWord.get(part) ?? [];
+			existing.push(sentence);
+			byWord.set(part, existing);
+		});
+	});
+	return dictionary.entries.map((entry) => {
+		const matchingSentences = chooseSentences(entry.text, byWord.get(entry.text) ?? []);
+		return { ...entry, exampleSentences: nonEmpty(matchingSentences) };
+	});
+};
+
+export default (path: string, dictEntries: DictEntry[]): DictEntry[] => {
+	const sentences: ExampleSentence[] = JSON.parse(readFileSync(path, 'utf8'));
+
+	const start = performance.now();
+	const dictionary = Dictionary.fromStorage(dictEntries);
+	const withSentences = addSentences(sentences, dictionary);
+	console.log(`added examples sentences in ${(performance.now() - start) / 1000} s`);
+	return withSentences;
+};

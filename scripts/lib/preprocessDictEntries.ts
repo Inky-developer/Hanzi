@@ -1,4 +1,4 @@
-import type { DictEntry, KeyedStrokeData } from '../../src/lib/dictionary/types.ts';
+import type { DictEntry, KeyedStrokeData } from '$lib/dictionary/types';
 import parseHanzi, { type StrokedDictEntry } from './parseDicts.ts';
 
 export type Result = {
@@ -23,7 +23,7 @@ const splitData = (combined: StrokedDictEntry[]): Result => {
 	return { entries, strokes };
 };
 
-export const preprocess = async (dictPath: string): Promise<Result> => {
+export const preprocessDictEntries = async (dictPath: string): Promise<Result> => {
 	const combinedData = await parseHanzi(dictPath);
 	return splitData(combinedData);
 };

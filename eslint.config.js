@@ -41,15 +41,15 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['$lib', '$lib/**', '$app/**', '$env/**'],
+							group: ['$app/**', '$env/**'],
 							allowTypeImports: true,
 							message:
-								'Scripts run directly in Node, so they may only import types from SvelteKit modules.'
+								'Scripts run outside of SvelteKit, so they may only import types from its virtual modules.'
 						}
 					]
 				}
 			],
-			// Node turns `import { type X } from 'x'` into `import {} from 'x'`, which still loads 'x'
+			// With verbatimModuleSyntax, `import { type X } from 'x'` becomes `import {} from 'x'`, which still loads 'x'
 			'@typescript-eslint/no-import-type-side-effects': 'error'
 		}
 	},
