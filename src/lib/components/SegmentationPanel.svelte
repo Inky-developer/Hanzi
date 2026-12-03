@@ -33,7 +33,7 @@
 		rows="4"
 		lang="zh"
 		placeholder="Enter chinese text"
-		class="w-full resize-y rounded-lg border border-paper-200 bg-white px-3 py-2 font-serif shadow-sm transition outline-none focus:border-ink-500 focus:ring-3 focus:ring-ink-500/30 dark:border-paper-700
+		class="w-full resize-y rounded-lg border border-paper-200 bg-white px-3 py-2 font-serif shadow-sm transition outline-none placeholder:font-sans placeholder:text-sm focus:border-ink-500 focus:ring-3 focus:ring-ink-500/30 dark:border-paper-700
      dark:bg-black/20 dark:placeholder:text-paper-400"></textarea>
 	<button
 		onclick={() => goto(resolve('/(app)/segmentation/[text]', { text: encodeURIComponent(text) }))}

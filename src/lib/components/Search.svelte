@@ -41,7 +41,7 @@
 		}
 	> = {
 		pinyin: {
-			title: 'Search Pinyin',
+			title: 'Search pinyin',
 			description: 'Enter a word in pinyin, for example `gong`',
 			short: 'P',
 			search: (it) => dictionary().searchPinyin(it),
@@ -52,7 +52,7 @@
 			normalize: normalizePinyinSearch
 		},
 		hanzi: {
-			title: 'Search Hanzi',
+			title: 'Search hanzi',
 			description: 'Enter hanzi, for example `工`',
 			short: 'H',
 			search: (it) => dictionary().searchHanzi(it),
