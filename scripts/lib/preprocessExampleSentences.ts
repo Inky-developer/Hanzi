@@ -34,6 +34,8 @@ const sentenceQuality = (dictionary: Dictionary, entry: string, segments: string
 	return probability - relevantWords.length * WORD_COUNT_COST;
 };
 
+const withoutPunctuation = (text: string): string => text.replace(/[\p{P}\p{S}\s]/gu, '');
+
 // Chooses the highest rated sentences according to their quality field,
 // and tries to avoid choosing similar sentences by adding penalties for using words of
 // previously chosen sentences
@@ -56,8 +58,12 @@ const chooseSentences = (
 			break;
 		}
 		// Some sentences are translated into multiple variants of chinese, but have the same english.
+		// Others only differ in punctuation, e.g. "工作。" and "工作！".
+		const chosenChinese = withoutPunctuation(chosen.sentence.chinese);
 		candidates = candidates.filter(
-			(candidate) => candidate.sentence.english !== chosen.sentence.english
+			(candidate) =>
+				candidate.sentence.english !== chosen.sentence.english &&
+				withoutPunctuation(candidate.sentence.chinese) !== chosenChinese
 		);
 
 		chosenSentences.push(chosen.sentence);
