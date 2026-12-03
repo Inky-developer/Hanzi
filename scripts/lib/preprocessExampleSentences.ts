@@ -8,7 +8,6 @@ import { nonEmpty } from '$lib/utils/types';
 type SegmentedSentence = {
 	segmentation: string[];
 	sentence: ExampleSentence;
-	quality: number;
 };
 
 // Cost for sentence quality per word
@@ -22,26 +21,33 @@ const NOT_LONGER_COST = Math.log(3) / 2;
  * Rates sentences according to their estimated usefulness in the dictionary.
  * Sentences with simpler words are rated higher.
  */
-const sentenceQuality = (dictionary: Dictionary, segments: string[]): number => {
-	const knownWords = segments.map((it) => dictionary.lookup(it)).filter((it) => it !== null);
-	const probabilityLog = knownWords.map((entry) => {
+const sentenceQuality = (dictionary: Dictionary, entry: string, segments: string[]): number => {
+	const relevantWords = segments
+		.filter((word) => word !== entry)
+		.map((it) => dictionary.lookup(it))
+		.filter((it) => it !== null);
+	const probabilityLog = relevantWords.map((entry) => {
 		const frequency = entry.wordFrequency;
 		return Math.log(frequency);
 	});
 	const probability = Math.min(...probabilityLog);
-	return probability - knownWords.length * WORD_COUNT_COST;
+	return probability - relevantWords.length * WORD_COUNT_COST;
 };
 
 // Chooses the highest rated sentences according to their quality field,
 // and tries to avoid choosing similar sentences by adding penalties for using words of
 // previously chosen sentences
-const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): ExampleSentence[] => {
+const chooseSentences = (
+	dictionary: Dictionary,
+	entryText: string,
+	sentences: SegmentedSentence[]
+): ExampleSentence[] => {
 	const chosenSentences: ExampleSentence[] = [];
 
-	let candidates = sentences.map(({ sentence, segmentation, quality }) => ({
+	let candidates = sentences.map(({ sentence, segmentation }) => ({
 		sentence,
-		quality,
-		segmentation
+		segmentation,
+		quality: sentenceQuality(dictionary, entryText, segmentation)
 	}));
 	for (let i = 0; i < EXAMPLE_SENTENCES_PER_ENTRY; i++) {
 		candidates.sort((a, b) => a.quality - b.quality);
@@ -58,7 +64,7 @@ const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): Exa
 
 		const usedWords: Set<string> = new Set();
 		chosen.segmentation.forEach((segment) => {
-			const shouldCount = /\p{Script=Han}/u.test(segment);
+			const shouldCount = /\p{Script=Han}/u.test(segment) && segment !== entryText;
 			if (shouldCount) {
 				usedWords.add(segment);
 			}
@@ -66,7 +72,7 @@ const chooseSentences = (entryText: string, sentences: SegmentedSentence[]): Exa
 
 		candidates.forEach((candidate) => {
 			const numRepeated = candidate.segmentation.reduce(
-				(acc, text) => acc + (text !== entryText && usedWords.has(text) ? 1 : 0),
+				(acc, text) => acc + (usedWords.has(text) ? 1 : 0),
 				0
 			);
 			let penalty = -numRepeated * REPEATED_WORD_COST;
@@ -85,8 +91,7 @@ const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): Dic
 		const segments = segmentText(dictionary, sentence.chinese);
 		return {
 			segmentation: segments,
-			sentence,
-			quality: sentenceQuality(dictionary, segments)
+			sentence
 		};
 	});
 
@@ -100,7 +105,7 @@ const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): Dic
 		});
 	});
 	return dictionary.entries.map((entry) => {
-		const matchingSentences = chooseSentences(entry.text, byWord.get(entry.text) ?? []);
+		const matchingSentences = chooseSentences(dictionary, entry.text, byWord.get(entry.text) ?? []);
 		return { ...entry, exampleSentences: nonEmpty(matchingSentences) };
 	});
 };
