@@ -100,7 +100,7 @@
 		{/if}
 		{#if entry.exampleSentences}
 			<DictionarySection title="Example sentences" fullWidth>
-				<ExampleSentences sentences={entry.exampleSentences} />
+				<ExampleSentences sentences={entry.exampleSentences} current={entry} />
 			</DictionarySection>
 		{/if}
 	</div>
