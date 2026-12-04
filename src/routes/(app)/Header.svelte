@@ -100,7 +100,7 @@
 			<dialog
 				bind:this={dialog}
 				closedby="any"
-				class="mx-auto mt-4 w-full rounded-xl shadow-2xl shadow-black backdrop:bg-paper-900/40 backdrop:backdrop-blur-md"
+				class="mx-auto mt-4 w-full overscroll-contain rounded-xl shadow-2xl shadow-black backdrop:bg-paper-900/40 backdrop:backdrop-blur-md"
 			>
 				<Search selected={null} bind:this={search} />
 			</dialog>
