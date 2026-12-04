@@ -42,8 +42,18 @@
 	);
 
 	let dialog: HTMLDialogElement;
+	let search: Search;
 	afterNavigate(() => dialog.close());
+
+	const onKeyDown = (e: KeyboardEvent): void => {
+		if (e.key !== 'k' || !(e.ctrlKey || e.metaKey)) return;
+		e.preventDefault();
+		dialog.showModal();
+		search.focus();
+	};
 </script>
+
+<svelte:window onkeydown={onKeyDown} />
 
 <header
 	class="sticky top-0 z-10 border-b border-paper-200 bg-white/70 backdrop-blur-md dark:border-paper-800 dark:bg-black/30"
@@ -92,7 +102,7 @@
 				closedby="any"
 				class="mx-auto mt-4 w-full rounded-xl shadow-2xl shadow-black backdrop:bg-paper-900/40 backdrop:backdrop-blur-md"
 			>
-				<Search selected={null} />
+				<Search selected={null} bind:this={search} />
 			</dialog>
 		</nav>
 	</div>
