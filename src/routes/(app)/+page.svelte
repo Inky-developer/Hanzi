@@ -3,8 +3,8 @@
 </script>
 
 <svelte:head>
-	<title>Hanzi Wörterbuch</title>
-	<meta name="description" content="Chinesisches Wörterbuch" />
+	<title>Hanzi Dictionary</title>
+	<meta name="description" content="Offline Chinese dictionary" />
 </svelte:head>
 
 <section class="flex flex-1 flex-col justify-center gap-8">

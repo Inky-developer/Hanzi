@@ -6,8 +6,8 @@
 </script>
 
 <svelte:head>
-	<title>Hanzi Dictionary</title>
-	<meta name="description" content="Chinese Dictionary" />
+	<title>{params.word} – Hanzi Dictionary</title>
+	<meta name="description" content="Meaning and pronunciation of {params.word}" />
 </svelte:head>
 
 <DictionaryComponent word={params.word} />

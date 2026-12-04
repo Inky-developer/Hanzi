@@ -4,6 +4,11 @@
 	const { children }: LayoutProps = $props();
 </script>
 
+<svelte:head>
+	<title>Read – Hanzi Dictionary</title>
+	<meta name="description" content="Split Chinese text into words and look them up" />
+</svelte:head>
+
 <section class="flex flex-1 flex-col justify-center gap-8">
 	<div class="mx-auto max-w-xl text-center text-paper-700 dark:text-paper-300">
 		<h1

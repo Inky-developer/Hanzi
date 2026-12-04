@@ -2,8 +2,8 @@
 </script>
 
 <svelte:head>
-	<title>Über</title>
-	<meta name="description" content="Über diese App" />
+	<title>About – Hanzi Dictionary</title>
+	<meta name="description" content="About the Hanzi Dictionary" />
 </svelte:head>
 
 <main class="text-column">
