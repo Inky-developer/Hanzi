@@ -81,10 +81,24 @@
 
 	const isSelected = (result: DictEntry) => selected !== null && dictEntryEq(selected, result);
 
+	const KEY_DIRECTIONS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (event.key !== 'Enter' || shown.length === 0) return;
+		if (shown.length === 0) return;
+
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			goto(getEntryURL(shown[0].text));
+			return;
+		}
+
+		const direction = KEY_DIRECTIONS[event.key];
+		if (direction === undefined) return;
 		event.preventDefault();
-		goto(getEntryURL(shown[0].text));
+
+		const next = shown.findIndex(isSelected) + direction;
+		if (next < 0 || next >= shown.length) return;
+		goto(getEntryURL(shown[next].text));
 	};
 
 	const nextMode = (): SearchMode => {
@@ -177,6 +191,9 @@
 				<a
 					href={getEntryURL(result.text)}
 					aria-current={active ? 'true' : undefined}
+					{@attach (node) => {
+						if (active) node.scrollIntoView({ block: 'nearest' });
+					}}
 					class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-paper-100 dark:hover:bg-paper-800/60
 						{active ? 'bg-ink-600/10 dark:bg-ink-600/25' : ''}"
 				>
