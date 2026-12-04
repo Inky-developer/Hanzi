@@ -127,8 +127,15 @@ const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): Dic
 	});
 };
 
+const BLOCKED_CHARACTERS = /["']/;
+const filterExampleSentences = (sentences: ExampleSentence[]): ExampleSentence[] => {
+	return sentences.filter((sentence) => !BLOCKED_CHARACTERS.test(sentence.chinese));
+};
+
 export default (path: string, dictEntries: DictEntry[]): DictEntry[] => {
-	const sentences: ExampleSentence[] = JSON.parse(readFileSync(path, 'utf8'));
+	const sentences: ExampleSentence[] = filterExampleSentences(
+		JSON.parse(readFileSync(path, 'utf8'))
+	);
 
 	const start = performance.now();
 	const dictionary = Dictionary.fromStorage(dictEntries);
