@@ -115,6 +115,13 @@ export class Dictionary {
 			});
 		});
 
+		const perfectMatches: Set<number> = new Set();
+		matches.forEach((match) => {
+			if (match.text.length === query.length) {
+				match.items.forEach((item) => perfectMatches.add(item.index));
+			}
+		});
+
 		// Multiplies the total entry frequency by the relative frequency of the matched meaning
 		const adjustedFrequency = (index: number): number => {
 			const entry = this.entries[index];
@@ -124,7 +131,11 @@ export class Dictionary {
 
 		const indexes = new Set(matches.flatMap((it) => it.items.map((item) => item.index)));
 		return [...indexes]
-			.sort((a, b) => adjustedFrequency(b) - adjustedFrequency(a))
+			.sort(
+				(a, b) =>
+					Number(perfectMatches.has(b)) - Number(perfectMatches.has(a)) ||
+					adjustedFrequency(b) - adjustedFrequency(a)
+			)
 			.map((index) => this.entries[index]);
 	}
 
