@@ -17,21 +17,22 @@ const REPEATED_WORD_COST = Math.log(3);
 // Cost for sentences that are not longer than the previously chosen sentence
 const NOT_LONGER_COST = Math.log(3) / 2;
 
+const isHanziText = (segment: string): boolean => /\p{Script=Han}/u.test(segment);
+const isPunctuation = (segment: string): boolean => /^[\p{P}\p{S}\p{Z}]+$/u.test(segment);
+
 /**
  * Rates sentences according to their estimated usefulness in the dictionary.
  * Sentences with simpler words are rated higher.
  */
 const sentenceQuality = (dictionary: Dictionary, entry: string, segments: string[]): number => {
 	const relevantWords = segments
-		.filter((word) => word !== entry)
-		.map((it) => dictionary.lookup(it))
-		.filter((it) => it !== null);
+		.filter((word) => word !== entry && !isPunctuation(word))
+		.map((it) => dictionary.lookup(it));
 	if (relevantWords.length === 0) return -10;
 
-	const probabilityLog = relevantWords.map((entry) => {
-		const frequency = entry.wordFrequency;
-		return Math.log(frequency);
-	});
+	const probabilityLog = relevantWords.map((entry) =>
+		entry?.wordFrequency ? Math.log(entry.wordFrequency) : -15
+	);
 	const probability = Math.min(...probabilityLog);
 	return probability - relevantWords.length * WORD_COUNT_COST;
 };
@@ -72,7 +73,7 @@ const chooseSentences = (
 
 		const usedWords: Set<string> = new Set();
 		chosen.segmentation.forEach((segment) => {
-			const shouldCount = /\p{Script=Han}/u.test(segment) && segment !== entryText;
+			const shouldCount = isHanziText(segment) && segment !== entryText;
 			if (shouldCount) {
 				usedWords.add(segment);
 			}
