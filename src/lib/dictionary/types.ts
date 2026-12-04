@@ -11,10 +11,17 @@ export const dictEntrySortFrequency = (entry: DictEntry) =>
 
 export type Meaning = {
 	pinyin?: string;
+	// Usually the relative frequency of this meaning.
+	// If no pinyin frequency data are available this is 1 for every meaning of the entry.
+	// Range [0, 1], should be treated as 1 if undefined
+	rankingFactor?: number;
 	english?: NonEmpty<string>;
 	variantOf?: NonEmpty<string>;
 	countingWords?: NonEmpty<string>;
 };
+
+export const meaningRanking = (meaning: Meaning): number =>
+	meaning.rankingFactor === undefined ? 1 : meaning.rankingFactor;
 
 export type Common = {
 	text: string;

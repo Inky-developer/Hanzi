@@ -1,10 +1,10 @@
-import type { DictEntry, Hanzi } from '$lib/dictionary/types';
+import { type DictEntry, dictEntrySortFrequency, meaningRanking } from '$lib/dictionary/types';
 import { removeToneMarks } from '$lib/dictionary/pinyin';
-import { groupByKey } from '$lib/utils/functional';
 
+type IndexEntry = { index: number; rankingFactor: number };
 type Index = {
 	text: string;
-	dictIndexes: number[];
+	items: IndexEntry[];
 };
 
 export class Dictionary {
@@ -35,14 +35,23 @@ export class Dictionary {
 		return new Dictionary(data, null, buildWordIndex(data), null, null);
 	}
 
-	private buildIndex = (getKey: (entry: DictEntry) => string[]): Index[] => {
-		const groups = groupByKey(
-			this.entries.map((_, i) => i),
-			(idx) => getKey(this.entries[idx])
-		);
-		return Array.from(groups, ([text, dictIndexes]) => ({
+	private buildIndex = (
+		getKeys: (entry: DictEntry) => { rankingFactor: number; key: string }[]
+	): Index[] => {
+		const groups = new Map<string, IndexEntry[]>();
+		this.entries.forEach((entry, index) => {
+			const keys = getKeys(entry);
+			keys.forEach(({ rankingFactor, key }) => {
+				if (!groups.has(key)) {
+					groups.set(key, []);
+				}
+				groups.get(key)!.push({ rankingFactor, index });
+			});
+		});
+
+		return Array.from(groups, ([text, items]) => ({
 			text,
-			dictIndexes: [...dictIndexes]
+			items
 		}));
 	};
 
@@ -51,7 +60,12 @@ export class Dictionary {
 			(entry) =>
 				entry.meanings
 					?.map((meaning) =>
-						meaning.pinyin !== undefined ? normalizePinyinSearch(meaning.pinyin) : null
+						meaning.pinyin !== undefined
+							? {
+									key: normalizePinyinSearch(meaning.pinyin),
+									rankingFactor: meaningRanking(meaning)
+								}
+							: null
 					)
 					.filter((pinyin) => pinyin !== null) ?? []
 		);
@@ -59,7 +73,9 @@ export class Dictionary {
 		this.buildIndex((entry) => [
 			...new Set(
 				entry.meanings?.flatMap(
-					(meaning) => meaning.english?.map((it) => normalizeEnglishSearch(it)) ?? []
+					(meaning) =>
+						meaning.english?.map((it) => ({ key: normalizeEnglishSearch(it), rankingFactor: 1 })) ??
+						[]
 				) ?? []
 			)
 		]);
@@ -82,21 +98,33 @@ export class Dictionary {
 		return this.entries[index];
 	}
 
-	lookupHanzi(hanzi: string): Hanzi | null {
-		const entry = this.lookup(hanzi);
-		if (entry?.type !== 'hanzi') {
-			return null;
-		}
-		return entry;
-	}
-
 	private searchIndex(query: string, index: Index[]): DictEntry[] {
-		const indexes = new Set(
-			index
-				.filter(({ text }) => textMatchLength(query, text) == query.length)
-				.flatMap((it) => it.dictIndexes)
-		);
-		return [...indexes].sort((a, b) => a - b).map((index) => this.entries[index]);
+		const matches = index.filter(({ text }) => textMatchLength(query, text) == query.length);
+
+		const rankingFactors: Map<number, number> = new Map();
+		matches.forEach((entry) => {
+			entry.items.forEach(({ index, rankingFactor }) => {
+				const prevFactor = rankingFactors.get(index);
+				// Can happen that an entry has multiple pinyins that both match the query.
+				// In that case just use the higher factor of the two.
+				rankingFactors.set(
+					index,
+					prevFactor !== undefined ? Math.max(rankingFactor, prevFactor) : rankingFactor
+				);
+			});
+		});
+
+		// Multiplies the total entry frequency by the relative frequency of the matched meaning
+		const adjustedFrequency = (index: number): number => {
+			const entry = this.entries[index];
+			const sortFrequency = dictEntrySortFrequency(entry);
+			return sortFrequency * (rankingFactors.get(index) ?? 1);
+		};
+
+		const indexes = new Set(matches.flatMap((it) => it.items.map((item) => item.index)));
+		return [...indexes]
+			.sort((a, b) => adjustedFrequency(b) - adjustedFrequency(a))
+			.map((index) => this.entries[index]);
 	}
 
 	searchPinyin(query: string): DictEntry[] {

@@ -4,6 +4,7 @@ import {
 	dictEntrySortFrequency,
 	type Hanzi,
 	type Meaning,
+	meaningRanking,
 	type StrokeData,
 	type Word
 } from '$lib/dictionary/types';
@@ -215,6 +216,7 @@ const mergeMeanings = (lhs: Meaning, rhs: Meaning): Meaning => ({
 	countingWords: merge(lhs.countingWords, rhs.countingWords),
 	english: merge(lhs.english, rhs.english),
 	pinyin: lhs.pinyin ?? rhs.pinyin,
+	rankingFactor: lhs.rankingFactor ?? rhs.rankingFactor
 });
 
 const combineMeanings = (meanings: Meaning[]): Meaning[] => {
@@ -230,6 +232,7 @@ const combineMeanings = (meanings: Meaning[]): Meaning[] => {
 // the dictionary.
 const RelevantMeaningFields: Record<keyof Meaning, boolean> = {
 	pinyin: false,
+	rankingFactor: false,
 	english: true,
 	variantOf: true,
 	countingWords: true
@@ -356,20 +359,14 @@ const cleanupEnglish = (english: NonEmpty<string>): NonEmpty<string> | undefined
 /**
  * Sorts the most important meanings first
  */
-const sortMeanings = (
-	meanings: Meaning[],
-	pinyinCounts: Map<string, number> | undefined
-): Meaning[] => {
-	const usageCount = (meaning: Meaning) =>
-		(meaning.pinyin !== undefined ? pinyinCounts?.get(meaning.pinyin.toLowerCase()) : undefined) ??
-		0;
+const sortMeanings = (meanings: Meaning[]): Meaning[] => {
 	const isProperNoun = (meaning: Meaning) =>
 		meaning.pinyin !== undefined && meaning.pinyin !== meaning.pinyin.toLowerCase();
 	const definitionCount = (meaning: Meaning) => meaning.english?.length ?? 0;
 
 	return meanings.toSorted(
 		(a, b) =>
-			usageCount(b) - usageCount(a) ||
+			meaningRanking(b) - meaningRanking(a) ||
 			Number(isProperNoun(a)) - Number(isProperNoun(b)) ||
 			definitionCount(b) - definitionCount(a)
 	);
@@ -393,10 +390,24 @@ const cleanupMeanings = <T extends Common>(
 		meanings = meanings?.filter((meaning) => !isMeaningEmpty(meaning));
 	}
 
+	const totalPinyinCount =
+		meanings
+			?.map((it) => (it.pinyin !== undefined ? pinyinCounts?.get(it.pinyin) : undefined))
+			?.filter((it) => it !== undefined)
+			?.reduce((acc, it) => acc + it, 0) ?? 0;
+	if (totalPinyinCount > 0) {
+		meanings?.forEach((meaning) => {
+			// Rare variants without count just get 1 as a fallback, so that they are listed very low
+			const count =
+				(meaning.pinyin !== undefined
+					? pinyinCounts?.get(meaning.pinyin.toLowerCase())
+					: undefined) ?? 1;
+			meaning.rankingFactor = count / totalPinyinCount;
+		});
+	}
+
 	const sorted =
-		meanings !== undefined && isNonEmpty(meanings)
-			? nonEmpty(sortMeanings(meanings, pinyinCounts))
-			: undefined;
+		meanings !== undefined && isNonEmpty(meanings) ? nonEmpty(sortMeanings(meanings)) : undefined;
 
 	return {
 		...entry,
