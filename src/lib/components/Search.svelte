@@ -46,9 +46,8 @@
 			short: 'P',
 			search: (it) => dictionary().searchPinyin(it),
 			project: (it) =>
-				it.meanings
-					?.map((meaning) => meaning.pinyin)
-					?.filter((pinyin): pinyin is string => pinyin !== null) ?? [],
+				it.meanings?.map((meaning) => meaning.pinyin)?.filter((pinyin) => pinyin !== undefined) ??
+				[],
 			normalize: normalizePinyinSearch
 		},
 		hanzi: {

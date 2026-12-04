@@ -51,9 +51,9 @@ export class Dictionary {
 			(entry) =>
 				entry.meanings
 					?.map((meaning) =>
-						meaning.pinyin !== null ? normalizePinyinSearch(meaning.pinyin) : null
+						meaning.pinyin !== undefined ? normalizePinyinSearch(meaning.pinyin) : null
 					)
-					.filter((pinyin): pinyin is string => pinyin !== null) ?? []
+					.filter((pinyin) => pinyin !== null) ?? []
 		);
 	private buildEnglishIndex = (): Index[] =>
 		this.buildIndex((entry) => [

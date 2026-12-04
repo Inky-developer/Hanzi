@@ -206,7 +206,7 @@ const parseMeaning = (item: WordEntryItem): Meaning => {
 		variantOf: nonEmpty([...new Set(variantOf)]),
 		countingWords: nonEmpty([...new Set(countingWords)]),
 		english: nonEmpty([...new Set(english)]),
-		pinyin: item.pinyin?.replaceAll('​', ' ') ?? null
+		pinyin: item.pinyin?.replaceAll('​', ' ')
 	};
 };
 
@@ -214,11 +214,11 @@ const mergeMeanings = (lhs: Meaning, rhs: Meaning): Meaning => ({
 	variantOf: merge(lhs.variantOf, rhs.variantOf),
 	countingWords: merge(lhs.countingWords, rhs.countingWords),
 	english: merge(lhs.english, rhs.english),
-	pinyin: lhs.pinyin
+	pinyin: lhs.pinyin ?? rhs.pinyin,
 });
 
 const combineMeanings = (meanings: Meaning[]): Meaning[] => {
-	const byPinyin: Map<string | null, Meaning> = new Map();
+	const byPinyin: Map<string | undefined, Meaning> = new Map();
 	meanings.forEach((def) => {
 		const prev = byPinyin.get(def.pinyin);
 		byPinyin.set(def.pinyin, prev === undefined ? def : mergeMeanings(prev, def));
@@ -288,7 +288,7 @@ const estimateWordFrequency = (
 	charFrequencies: Map<string, number>
 ): number | undefined => {
 	const frequencies = Array.from(text, (char) => charFrequencies.get(char));
-	if (!frequencies.every((it): it is number => it !== undefined)) {
+	if (!frequencies.every((it) => it !== undefined)) {
 		return undefined;
 	}
 	return Math.min(...frequencies) * FALLBACK_FREQUENCY_FACTOR;
@@ -361,9 +361,10 @@ const sortMeanings = (
 	pinyinCounts: Map<string, number> | undefined
 ): Meaning[] => {
 	const usageCount = (meaning: Meaning) =>
-		(meaning.pinyin !== null ? pinyinCounts?.get(meaning.pinyin.toLowerCase()) : undefined) ?? 0;
+		(meaning.pinyin !== undefined ? pinyinCounts?.get(meaning.pinyin.toLowerCase()) : undefined) ??
+		0;
 	const isProperNoun = (meaning: Meaning) =>
-		meaning.pinyin !== null && meaning.pinyin !== meaning.pinyin.toLowerCase();
+		meaning.pinyin !== undefined && meaning.pinyin !== meaning.pinyin.toLowerCase();
 	const definitionCount = (meaning: Meaning) => meaning.english?.length ?? 0;
 
 	return meanings.toSorted(

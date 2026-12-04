@@ -10,7 +10,7 @@ export const dictEntrySortFrequency = (entry: DictEntry) =>
 	entry.type === 'hanzi' ? entry.charFrequency : entry.wordFrequency;
 
 export type Meaning = {
-	pinyin: string | null;
+	pinyin?: string;
 	english?: NonEmpty<string>;
 	variantOf?: NonEmpty<string>;
 	countingWords?: NonEmpty<string>;

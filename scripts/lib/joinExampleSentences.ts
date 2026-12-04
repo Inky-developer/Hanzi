@@ -93,7 +93,7 @@ const combineSentences = (
 	[...mandarin].flatMap(([id, chinese]) => {
 		const translations = (links.get(id) ?? [])
 			.map((englishId) => english.get(englishId))
-			.filter((it): it is string => it !== undefined);
+			.filter((it) => it !== undefined);
 		const translation = shortest(translations);
 		return translation === undefined ? [] : [{ chinese, english: translation }];
 	});
