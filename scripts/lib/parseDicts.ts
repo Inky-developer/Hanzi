@@ -145,7 +145,7 @@ type DictionaryEntry = Entry | WordEntry;
 
 /** Some common characters like 更 are marked as variants of obscure forms, so HSK characters are kept. */
 const isNonHskVariant = (entry: Entry): boolean =>
-	entry.variantOf !== undefined && entry.statistics?.hskLevel === undefined;
+	entry.variantOf !== undefined && mapHSK(entry.statistics?.hskLevel) === undefined;
 
 /** Characters like 后 list themselves as their own simplified form and are kept. */
 const isTraditionalOnly = (entry: Entry): boolean =>
