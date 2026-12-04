@@ -14,6 +14,10 @@ type SegmentedSentence = {
 const WORD_COUNT_COST = Math.log(10) / 10;
 // Cost for a subsequent sentence reusing words of a previous sentence, per word
 const REPEATED_WORD_COST = Math.log(3);
+// Cost for a sentence to be really short
+const SHORT_SENTENCE_COST = Math.log(10) / 2;
+// Sentences up to and including this length are considered short
+const SHORT_SENTENCE_LENGTH = 3;
 // Cost for sentences that are not longer than the previously chosen sentence
 const NOT_LONGER_COST = Math.log(3) / 2;
 
@@ -33,8 +37,12 @@ const sentenceQuality = (dictionary: Dictionary, entry: string, segments: string
 	const probabilityLog = relevantWords.map((entry) =>
 		entry?.wordFrequency ? Math.log(entry.wordFrequency) : -15
 	);
+
 	const probability = Math.min(...probabilityLog);
-	return probability - relevantWords.length * WORD_COUNT_COST;
+	const wordCountPenalty = -relevantWords.length * WORD_COUNT_COST;
+	const shortSentencePenalty =
+		-Math.max(SHORT_SENTENCE_LENGTH - relevantWords.length, 0) * SHORT_SENTENCE_COST;
+	return probability + wordCountPenalty + shortSentencePenalty;
 };
 
 const withoutPunctuation = (text: string): string => text.replace(/[\p{P}\p{S}\s]/gu, '');
