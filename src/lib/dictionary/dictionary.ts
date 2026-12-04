@@ -98,6 +98,7 @@ export class Dictionary {
 		return this.entries[index];
 	}
 
+	// FIXME: Could be binary searched (requires sorting the index once)
 	private searchIndex(query: string, index: Index[]): DictEntry[] {
 		const matches = index.filter(({ text }) => textMatchLength(query, text) == query.length);
 
