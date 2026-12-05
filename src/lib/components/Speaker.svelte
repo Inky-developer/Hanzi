@@ -1,13 +1,19 @@
 <script lang="ts">
 	import { Volume as VolumeIcon, Volume2 as Volume2Icon } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	let {
 		text,
 		speaking = $bindable(false),
 		class: extraClass,
+		children,
 		...props
-	}: { text: string; speaking?: boolean } & HTMLAttributes<HTMLElement> = $props();
+	}: {
+		text: string;
+		speaking?: boolean;
+		children?: Snippet;
+	} & HTMLAttributes<HTMLElement> = $props();
 
 	const Icon = $derived(speaking ? Volume2Icon : VolumeIcon);
 
@@ -25,6 +31,12 @@
 	};
 </script>
 
-<button onclick={speak} class={[speaking && 'motion-safe:animate-pulse', extraClass]} {...props}>
-	<Icon class="hover:scale-125 motion-safe:transition-transform" />
+<button onclick={speak} class={['group', extraClass]} {...props}>
+	<Icon
+		class={[
+			'group-hover:scale-125 motion-safe:transition-transform',
+			speaking && 'motion-safe:animate-pulse'
+		]}
+	/>
+	{@render children?.()}
 </button>

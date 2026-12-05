@@ -5,20 +5,49 @@
 	import { resolve } from '$app/paths';
 	import { getSegmentationTextState } from '$lib/state/segmentationTextState.svelte';
 	import Speaker from '$lib/components/Speaker.svelte';
+	import { Check as CheckIcon, Clipboard as ClipboardIcon } from '@lucide/svelte';
+
+	const COPIED_FEEDBACK_MS = 1500;
+
+	const pillButtonClass =
+		'flex cursor-pointer items-center gap-2 rounded bg-paper-300/40 px-4 py-2 transition-colors outline-none hover:bg-paper-300 focus-visible:ring-3 focus-visible:ring-ink-500/30 active:bg-paper-400/60 dark:bg-paper-700/40 dark:hover:bg-paper-700 dark:active:bg-paper-600';
 
 	let speaking = $state(false);
 	const speakerText = $derived(speaking ? 'Stop' : 'Play text');
 
 	const textState = getSegmentationTextState();
 	let segments: string[] = $derived(segmentText(dictionary(), textState.text));
+
+	let copied = $state(false);
+	let resetCopiedTimeout: ReturnType<typeof setTimeout> | undefined;
+	const CopyIcon = $derived(copied ? CheckIcon : ClipboardIcon);
+
+	const writePinyin = async () => {
+		const pinyin = segments
+			.map((segment) => dictionary().lookup(segment)?.meanings?.at(0)?.pinyin ?? segment)
+			.join(' ');
+		await navigator.clipboard.writeText(pinyin);
+		copied = true;
+		clearTimeout(resetCopiedTimeout);
+		resetCopiedTimeout = setTimeout(() => (copied = false), COPIED_FEEDBACK_MS);
+	};
+
+	$effect(() => () => clearTimeout(resetCopiedTimeout));
 </script>
 
 <article class="flex min-h-0 flex-col gap-3">
 	{#if segments.length > 0}
-		<div class="mx-auto mt-4 flex gap-2 rounded px-4 py-2 dark:bg-paper-700/40">
-			<Speaker text={textState.text} bind:speaking />
-			{speakerText}
+		<div class="mx-auto mt-4 flex gap-4">
+			<Speaker text={textState.text} bind:speaking class={pillButtonClass}>
+				{speakerText}
+			</Speaker>
+
+			<button class={['group', pillButtonClass]} onclick={writePinyin}>
+				<CopyIcon class="group-hover:scale-125 motion-safe:transition-transform" />
+				<span aria-live="polite">{copied ? 'Copied!' : 'Copy pinyin'}</span>
+			</button>
 		</div>
+
 		<div
 			class="mb-4 rounded-md bg-paper-300 p-2 font-serif text-2xl leading-loose font-medium whitespace-pre-wrap dark:bg-paper-700"
 		>
