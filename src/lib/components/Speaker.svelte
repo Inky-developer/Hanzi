@@ -2,13 +2,13 @@
 	import { Volume as VolumeIcon, Volume2 as Volume2Icon } from '@lucide/svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	const {
+	let {
 		text,
+		speaking = $bindable(false),
 		class: extraClass,
 		...props
-	}: { text: string } & HTMLAttributes<HTMLElement> = $props();
+	}: { text: string; speaking?: boolean } & HTMLAttributes<HTMLElement> = $props();
 
-	let speaking = $state(false);
 	const Icon = $derived(speaking ? Volume2Icon : VolumeIcon);
 
 	const speak = (): void => {
