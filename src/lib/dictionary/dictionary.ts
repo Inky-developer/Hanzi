@@ -1,4 +1,8 @@
-import { type DictEntry, dictEntrySortFrequency, meaningRanking } from '$lib/dictionary/types';
+import {
+	type StoredDictEntry,
+	dictEntrySortFrequency,
+	meaningRanking
+} from '$lib/dictionary/types';
 import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
 
 type IndexEntry = { index: number; rankingFactor: number };
@@ -10,7 +14,7 @@ type Index = {
 export class Dictionary {
 	constructor(
 		// entries, sorted descending by frequency
-		readonly entries: DictEntry[],
+		readonly entries: StoredDictEntry[],
 		private _maxEntryLength: number | null,
 		// Index chinese -> index
 		private readonly wordIndex: Map<string, number>,
@@ -20,8 +24,8 @@ export class Dictionary {
 		private englishIndex: Index[] | null
 	) {}
 
-	static fromStorage(data: DictEntry[]): Dictionary {
-		const buildWordIndex = (data: DictEntry[]): Map<string, number> => {
+	static fromStorage(data: StoredDictEntry[]): Dictionary {
+		const buildWordIndex = (data: StoredDictEntry[]): Map<string, number> => {
 			// Simplified text has precedence over traditional text
 			const index: Map<string, number> = new Map();
 			const insertIfMissing = (key: string, i: number) => {
@@ -36,7 +40,7 @@ export class Dictionary {
 	}
 
 	private buildIndex = (
-		getKeys: (entry: DictEntry) => { rankingFactor: number; key: string }[]
+		getKeys: (entry: StoredDictEntry) => { rankingFactor: number; key: string }[]
 	): Index[] => {
 		const groups = new Map<string, IndexEntry[]>();
 		this.entries.forEach((entry, index) => {
@@ -90,7 +94,7 @@ export class Dictionary {
 		this.getEnglishIndex();
 	};
 
-	lookup(word: string): DictEntry | null {
+	lookup(word: string): StoredDictEntry | null {
 		const index = this.wordIndex.get(word);
 		if (index === undefined) {
 			return null;
@@ -99,7 +103,7 @@ export class Dictionary {
 	}
 
 	// FIXME: Could be binary searched (requires sorting the index once)
-	private searchIndex(query: string, index: Index[]): DictEntry[] {
+	private searchIndex(query: string, index: Index[]): StoredDictEntry[] {
 		const matches = index.filter(({ text }) => textMatchLength(query, text) == query.length);
 
 		const rankingFactors: Map<number, number> = new Map();
@@ -139,21 +143,21 @@ export class Dictionary {
 			.map((index) => this.entries[index]);
 	}
 
-	searchPinyin(query: string): DictEntry[] {
+	searchPinyin(query: string): StoredDictEntry[] {
 		if (isAllHanzi(query)) return this.searchHanzi(query);
 
 		const needle = normalizePinyinSearch(query);
 		return this.searchIndex(needle, this.getPinyinIndex());
 	}
 
-	searchEnglish(query: string): DictEntry[] {
+	searchEnglish(query: string): StoredDictEntry[] {
 		if (isAllHanzi(query)) return this.searchHanzi(query);
 
 		const needle = normalizeEnglishSearch(query);
 		return this.searchIndex(needle, this.getEnglishIndex());
 	}
 
-	searchHanzi(query: string): DictEntry[] {
+	searchHanzi(query: string): StoredDictEntry[] {
 		const needle = query.trim();
 		return this.entries.filter((it) => textMatchLength(needle, it.text) == needle.length);
 	}

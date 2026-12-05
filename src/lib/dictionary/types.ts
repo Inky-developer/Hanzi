@@ -1,12 +1,12 @@
 import type { NonEmpty } from '$lib/utils/types';
 import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
 
-export type DictEntry = ({ type: 'word' } & Word) | ({ type: 'hanzi' } & Hanzi);
+export type StoredDictEntry = ({ type: 'word' } & Word) | ({ type: 'hanzi' } & Hanzi);
 
-export const dictEntryEq = (lhs: DictEntry, rhs: DictEntry): boolean =>
+export const dictEntryEq = (lhs: StoredDictEntry, rhs: StoredDictEntry): boolean =>
 	lhs.type === rhs.type && lhs.text === rhs.text;
 
-export const dictEntrySortFrequency = (entry: DictEntry) =>
+export const dictEntrySortFrequency = (entry: StoredDictEntry) =>
 	entry.type === 'hanzi' ? entry.charFrequency : entry.wordFrequency;
 
 export type Meaning = {

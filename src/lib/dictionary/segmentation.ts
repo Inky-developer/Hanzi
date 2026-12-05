@@ -1,5 +1,5 @@
 import { type Dictionary } from '$lib/dictionary/dictionary';
-import type { DictEntry } from '$lib/dictionary/types';
+import type { StoredDictEntry } from '$lib/dictionary/types';
 
 type Edge = { successorIndex: number; cost: number };
 
@@ -9,7 +9,7 @@ type SegmentationGraph = {
 };
 
 type WordCandidate = {
-	candidate: DictEntry | null;
+	candidate: StoredDictEntry | null;
 	length: number;
 };
 const findWordCandidates = (

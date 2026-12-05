@@ -1,6 +1,6 @@
 import {
 	type Common,
-	type DictEntry,
+	type StoredDictEntry,
 	dictEntrySortFrequency,
 	type Hanzi,
 	type Meaning,
@@ -14,7 +14,7 @@ import { isNonEmpty, type NonEmpty, nonEmpty } from '$lib/utils/types';
 type StrokedHanzi = Hanzi & { strokeData?: StrokeData };
 
 export type StrokedDictEntry =
-	Exclude<DictEntry, { type: 'hanzi' }> | ({ type: 'hanzi' } & StrokedHanzi);
+	Exclude<StoredDictEntry, { type: 'hanzi' }> | ({ type: 'hanzi' } & StrokedHanzi);
 
 type Source = 'unicode' | 'academia-sinica' | 'makemeahanzi' | 'baxter-sagart' | 'dong-chinese';
 

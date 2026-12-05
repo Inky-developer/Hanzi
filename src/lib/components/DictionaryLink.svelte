@@ -1,10 +1,13 @@
 <script lang="ts">
-	import type { DictEntry } from '$lib/dictionary/types';
+	import type { StoredDictEntry } from '$lib/dictionary/types';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
 	import { getEntryURL } from '$lib/state/getEntryURLState.svelte';
 
-	const { text, current, showRuby }: { text: string; current: DictEntry | null; showRuby?: true } =
-		$props();
+	const {
+		text,
+		current,
+		showRuby
+	}: { text: string; current: StoredDictEntry | null; showRuby?: true } = $props();
 
 	const entry = $derived(dictionary().lookup(text));
 </script>

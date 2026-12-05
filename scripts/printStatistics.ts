@@ -1,9 +1,9 @@
 /// Collects some statistics, requires preprocess.ts to have been run
 
 import { readFileSync } from 'fs';
-import type { DictEntry } from '$lib/dictionary/types';
+import type { StoredDictEntry } from '$lib/dictionary/types';
 
-const data: DictEntry[] = JSON.parse(readFileSync('./static/generated/data.json', 'utf8'));
+const data: StoredDictEntry[] = JSON.parse(readFileSync('./static/generated/data.json', 'utf8'));
 
 console.log(`Dataset size: ${data.length}`);
 

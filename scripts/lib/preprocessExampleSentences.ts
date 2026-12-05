@@ -1,5 +1,5 @@
 import { EXAMPLE_SENTENCES_PER_ENTRY, type ExampleSentence } from '$lib/dictionary/exampleSentence';
-import type { DictEntry } from '$lib/dictionary/types';
+import type { StoredDictEntry } from '$lib/dictionary/types';
 import { readFileSync } from 'fs';
 import { segmentText } from '$lib/dictionary/segmentation';
 import { Dictionary } from '$lib/dictionary/dictionary';
@@ -103,7 +103,7 @@ const chooseSentences = (
 	return chosenSentences;
 };
 
-const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): DictEntry[] => {
+const addSentences = (sentences: ExampleSentence[], dictionary: Dictionary): StoredDictEntry[] => {
 	const segmented: SegmentedSentence[] = sentences.map((sentence) => {
 		const segments = segmentText(dictionary, sentence.chinese);
 		return {
@@ -132,7 +132,7 @@ const filterExampleSentences = (sentences: ExampleSentence[]): ExampleSentence[]
 	return sentences.filter((sentence) => !BLOCKED_CHARACTERS.test(sentence.chinese));
 };
 
-export default (path: string, dictEntries: DictEntry[]): DictEntry[] => {
+export default (path: string, dictEntries: StoredDictEntry[]): StoredDictEntry[] => {
 	const sentences: ExampleSentence[] = filterExampleSentences(
 		JSON.parse(readFileSync(path, 'utf8'))
 	);

@@ -1,13 +1,13 @@
-import type { DictEntry, KeyedStrokeData } from '$lib/dictionary/types';
+import type { StoredDictEntry, KeyedStrokeData } from '$lib/dictionary/types';
 import parseHanzi, { type StrokedDictEntry } from './parseDicts.ts';
 
 export type Result = {
-	entries: DictEntry[];
+	entries: StoredDictEntry[];
 	strokes: KeyedStrokeData[];
 };
 
 const splitData = (combined: StrokedDictEntry[]): Result => {
-	const entries: DictEntry[] = [];
+	const entries: StoredDictEntry[] = [];
 	const strokes: KeyedStrokeData[] = [];
 
 	combined.forEach((entry) => {

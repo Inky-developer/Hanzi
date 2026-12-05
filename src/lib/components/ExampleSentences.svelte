@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { type ExampleSentence } from '$lib/dictionary/exampleSentence';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
-	import type { DictEntry } from '$lib/dictionary/types';
+	import type { StoredDictEntry } from '$lib/dictionary/types';
 	import { SquarePlus as SquarePlusIcon } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 
-	const { sentences, current }: { sentences: ExampleSentence[]; current: DictEntry | null } =
+	const { sentences, current }: { sentences: ExampleSentence[]; current: StoredDictEntry | null } =
 		$props();
 </script>
 
