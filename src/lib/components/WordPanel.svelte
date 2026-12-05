@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type StoredDictEntry } from '$lib/dictionary/types';
+	import { type DictEntry } from '$lib/dictionary/types';
 	import Hanzi from '$lib/components/Hanzi.svelte';
 	import DictionarySection from '$lib/components/DictionarySection.svelte';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
@@ -7,7 +7,7 @@
 	import Speaker from '$lib/components/Speaker.svelte';
 	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
 
-	const { entry }: { entry: StoredDictEntry } = $props();
+	const { entry }: { entry: DictEntry } = $props();
 
 	const hanzis = $derived(Array.from(entry.text));
 </script>
@@ -59,6 +59,10 @@
 				{entry.hskLevel}
 			</DictionarySection>
 		{/if}
+
+		<DictionarySection title="Rank">
+			#{entry.rank}
+		</DictionarySection>
 
 		{#if entry.meanings}
 			<DictionarySection title="Meanings" fullWidth>

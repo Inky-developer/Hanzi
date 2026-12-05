@@ -1,6 +1,8 @@
 import type { NonEmpty } from '$lib/utils/types';
 import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
 
+export type DictEntry = StoredDictEntry & { rank: number };
+
 export type StoredDictEntry = ({ type: 'word' } & Word) | ({ type: 'hanzi' } & Hanzi);
 
 export const dictEntryEq = (lhs: StoredDictEntry, rhs: StoredDictEntry): boolean =>

@@ -1,7 +1,8 @@
 import {
 	type StoredDictEntry,
 	dictEntrySortFrequency,
-	meaningRanking
+	meaningRanking,
+	type DictEntry
 } from '$lib/dictionary/types';
 import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
 
@@ -94,16 +95,16 @@ export class Dictionary {
 		this.getEnglishIndex();
 	};
 
-	lookup(word: string): StoredDictEntry | null {
+	lookup(word: string): DictEntry | null {
 		const index = this.wordIndex.get(word);
 		if (index === undefined) {
 			return null;
 		}
-		return this.entries[index];
+		return { ...this.entries[index], rank: index + 1 };
 	}
 
 	// FIXME: Could be binary searched (requires sorting the index once)
-	private searchIndex(query: string, index: Index[]): StoredDictEntry[] {
+	private searchIndex(query: string, index: Index[]): DictEntry[] {
 		const matches = index.filter(({ text }) => textMatchLength(query, text) == query.length);
 
 		const rankingFactors: Map<number, number> = new Map();
@@ -140,26 +141,32 @@ export class Dictionary {
 					Number(perfectMatches.has(b)) - Number(perfectMatches.has(a)) ||
 					adjustedFrequency(b) - adjustedFrequency(a)
 			)
-			.map((index) => this.entries[index]);
+			.map((index) => ({ ...this.entries[index], rank: index + 1 }));
 	}
 
-	searchPinyin(query: string): StoredDictEntry[] {
+	searchPinyin(query: string): DictEntry[] {
 		if (isAllHanzi(query)) return this.searchHanzi(query);
 
 		const needle = normalizePinyinSearch(query);
 		return this.searchIndex(needle, this.getPinyinIndex());
 	}
 
-	searchEnglish(query: string): StoredDictEntry[] {
+	searchEnglish(query: string): DictEntry[] {
 		if (isAllHanzi(query)) return this.searchHanzi(query);
 
 		const needle = normalizeEnglishSearch(query);
 		return this.searchIndex(needle, this.getEnglishIndex());
 	}
 
-	searchHanzi(query: string): StoredDictEntry[] {
+	searchHanzi(query: string): DictEntry[] {
 		const needle = query.trim();
-		return this.entries.filter((it) => textMatchLength(needle, it.text) == needle.length);
+		const matches: DictEntry[] = [];
+		this.entries.forEach((item, index) => {
+			if (textMatchLength(needle, item.text) === needle.length) {
+				matches.push({ ...item, rank: index + 1 });
+			}
+		});
+		return matches;
 	}
 }
 
