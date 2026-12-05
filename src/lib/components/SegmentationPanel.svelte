@@ -1,15 +1,12 @@
 <script lang="ts">
 	import { segmentText } from '$lib/dictionary/segmentation';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
+	import { resolve } from '$app/paths';
+	import { getSegmentationTextState } from '$lib/state/segmentationTextState.svelte';
 
-	const { text: initialText }: { text: string } = $props();
-	// svelte-ignore state_referenced_locally
-	let text = $state(initialText);
-
-	let segments: string[] = $derived(segmentText(dictionary(), initialText));
+	const textState = getSegmentationTextState();
+	let segments: string[] = $derived(segmentText(dictionary(), textState.text));
 </script>
 
 <article class="flex min-h-0 flex-col gap-3">
@@ -29,17 +26,18 @@
 		</div>
 	{/if}
 	<textarea
-		bind:value={text}
+		bind:value={textState.text}
 		rows="4"
 		lang="zh"
 		placeholder="Enter chinese text"
 		class="w-full resize-y rounded-lg border border-paper-200 bg-white px-3 py-2 font-serif shadow-sm transition outline-none placeholder:font-sans placeholder:text-sm focus:border-ink-500 focus:ring-3 focus:ring-ink-500/30 dark:border-paper-700
      dark:bg-black/20 dark:placeholder:text-paper-400"></textarea>
-	<button
-		onclick={() => goto(resolve('/(app)/segmentation/[text]', { text: encodeURIComponent(text) }))}
-		disabled={text.trim().length === 0}
-		class="cursor-pointer rounded-lg border border-paper-200 bg-paper-200/70 py-2 shadow-sm transition-colors hover:brightness-150
-		disabled:cursor-not-allowed disabled:opacity-50 dark:border-paper-700 dark:bg-black/20"
-		>Analyze</button
+	<a
+		href={textState.text
+			? resolve('/(app)/segmentation/[text]', { text: encodeURIComponent(textState.text) })
+			: resolve('/(app)/segmentation')}
+		title="Update the address bar with a shareable link to this text"
+		class="self-end rounded-md px-2 py-1 text-sm text-ink-500 transition-colors hover:bg-paper-200 hover:underline dark:hover:bg-paper-700"
+		class:invisible={textState.text.trim().length === 0}>Link to this text</a
 	>
 </article>
