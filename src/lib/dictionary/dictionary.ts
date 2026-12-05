@@ -1,5 +1,5 @@
 import { type DictEntry, dictEntrySortFrequency, meaningRanking } from '$lib/dictionary/types';
-import { removeToneMarks } from '$lib/dictionary/pinyin';
+import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
 
 type IndexEntry = { index: number; rankingFactor: number };
 type Index = {
@@ -140,11 +140,15 @@ export class Dictionary {
 	}
 
 	searchPinyin(query: string): DictEntry[] {
+		if (isAllHanzi(query)) return this.searchHanzi(query);
+
 		const needle = normalizePinyinSearch(query);
 		return this.searchIndex(needle, this.getPinyinIndex());
 	}
 
 	searchEnglish(query: string): DictEntry[] {
+		if (isAllHanzi(query)) return this.searchHanzi(query);
+
 		const needle = normalizeEnglishSearch(query);
 		return this.searchIndex(needle, this.getEnglishIndex());
 	}

@@ -50,14 +50,6 @@
 				[],
 			normalize: normalizePinyinSearch
 		},
-		hanzi: {
-			title: 'Search hanzi',
-			description: 'Enter hanzi, for example `工`',
-			short: 'H',
-			search: (it) => dictionary().searchHanzi(it),
-			project: (it) => [it.text],
-			normalize: (it) => it.trim()
-		},
 		english: {
 			title: 'Search English',
 			description: 'Enter an English word, for example `work`',
