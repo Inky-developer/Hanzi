@@ -162,8 +162,12 @@ export class Dictionary {
 		const needle = query.trim();
 		const matches: DictEntry[] = [];
 		this.entries.forEach((item, index) => {
-			if (textMatchLength(needle, item.text) === needle.length) {
-				matches.push({ ...item, rank: index + 1 });
+			const texts = [item.text, ...(item.traditional ?? [])];
+			for (const text of texts) {
+				if (textMatchLength(needle, text) === needle.length) {
+					matches.push({ ...item, rank: index + 1 });
+					break;
+				}
 			}
 		});
 		return matches;
