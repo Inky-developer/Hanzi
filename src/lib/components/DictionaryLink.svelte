@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { StoredDictEntry } from '$lib/dictionary/types';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import { getEntryURL } from '$lib/state/getEntryURLState.svelte';
+	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
 
 	const {
 		text,

@@ -1,8 +1,7 @@
 import type { Dictionary } from '$lib/dictionary/dictionary';
 import { SearchState, setSearchState } from '$lib/state/searchState.svelte';
 import { setDictionary } from '$lib/state/dictionaryState.svelte';
-import { setEntryURLState } from '$lib/state/getEntryURLState.svelte';
-import type { ResolvedPathname } from '$app/types';
+import { EMBEDDED_STATES, setEmbeddedState } from '$lib/state/embeddedState.svelte.js';
 import {
 	SegmentationTextState,
 	setSegmentationTextState
@@ -14,9 +13,9 @@ import {
  */
 export default (
 	getDictionary: () => Promise<Dictionary> | null,
-	getEntryURL: (word: string) => ResolvedPathname
+	embeddedState: keyof typeof EMBEDDED_STATES
 ) => {
-	setEntryURLState(getEntryURL);
+	setEmbeddedState(embeddedState);
 	setSearchState(new SearchState());
 	setSegmentationTextState(new SegmentationTextState());
 	$effect(() => {

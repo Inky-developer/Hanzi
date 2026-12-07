@@ -2,13 +2,11 @@
 	import '$lib/theme.css';
 	import type { LayoutProps } from './$types';
 	import initializeAppState from '$lib/state/initializeAppState.svelte';
-	import { resolve } from '$app/paths';
 	import BackButton from './BackButton.svelte';
 
 	let { children, data }: LayoutProps = $props();
 
-	const getEntryURL = (word: string) => resolve('/(api)/api/embedd/[word]', { word });
-	initializeAppState(() => data.dictionary, getEntryURL);
+	initializeAppState(() => data.dictionary, 'embedded');
 </script>
 
 <svelte:head>

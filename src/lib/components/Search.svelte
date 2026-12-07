@@ -10,7 +10,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { Search as SearchIcon } from '@lucide/svelte';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import { getEntryURL } from '$lib/state/getEntryURLState.svelte';
+	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
 
 	const {
 		selected

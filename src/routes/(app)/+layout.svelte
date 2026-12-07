@@ -3,12 +3,10 @@
 	import '$lib/app.css';
 	import type { LayoutProps } from './$types';
 	import initializeAppState from '$lib/state/initializeAppState.svelte';
-	import { resolve } from '$app/paths';
 
 	let { children, data }: LayoutProps = $props();
 
-	const getEntryURL = (word: string) => resolve('/(app)/dict/[word]', { word });
-	initializeAppState(() => data.dictionary, getEntryURL);
+	initializeAppState(() => data.dictionary, 'normal');
 </script>
 
 <div class="flex min-h-screen flex-col">
