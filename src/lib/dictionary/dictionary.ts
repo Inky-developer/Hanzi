@@ -109,6 +109,7 @@ export class Dictionary {
 	buildCaches = (): void => {
 		this.getPinyinIndex();
 		this.getEnglishIndex();
+		this.buildComponentIndex();
 	};
 
 	lookup(word: string): DictEntry | null {
