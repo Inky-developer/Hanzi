@@ -6,10 +6,13 @@
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
 	import Speaker from '$lib/components/Speaker.svelte';
 	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
+	import DictionaryScaffold from '$lib/components/DictionaryScaffold.svelte';
+	import { dictionary } from '$lib/state/dictionaryState.svelte';
 
 	const { entry }: { entry: DictEntry } = $props();
 
 	const hanzis = $derived(Array.from(entry.text));
+	const component = $derived(dictionary().lookupComponent(entry.text));
 </script>
 
 {#snippet labeledHanziList(label: string, items: string[])}
@@ -23,18 +26,16 @@
 	</div>
 {/snippet}
 
-<article class="flex min-h-0 flex-col">
-	<header class="border-b border-paper-100 px-6 py-4 dark:border-paper-800">
+<DictionaryScaffold>
+	{#snippet header()}
 		<div class="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
 			{#each hanzis as hanzi, index (`${entry.text}\0${index}`)}
 				<Hanzi char={hanzi} />
 			{/each}
 		</div>
-	</header>
+	{/snippet}
 
-	<div
-		class="scroll-thin flex min-h-0 flex-1 flex-row flex-wrap justify-between gap-5 overflow-y-auto px-6 py-4"
-	>
+	{#snippet body()}
 		<DictionarySection title="Simplified">
 			<span class="flex flex-row items-center gap-1">
 				<ClickableHanziText text={entry.text} current={entry} />
@@ -102,10 +103,35 @@
 				<ClickableHanziText text={entry.characterHint} current={entry} />
 			</DictionarySection>
 		{/if}
+
 		{#if entry.exampleSentences}
 			<DictionarySection title="Example sentences" fullWidth>
 				<ExampleSentences sentences={entry.exampleSentences} current={entry} />
 			</DictionarySection>
 		{/if}
-	</div>
-</article>
+
+		{#if entry.components}
+			<DictionarySection title="Components">
+				<SeparatedList items={entry.components}>
+					{#snippet item(component)}
+						<span class="inline-flex items-center gap-1">
+							<ClickableHanziText text={component} current={entry} />
+						</span>
+					{/snippet}
+				</SeparatedList>
+			</DictionarySection>
+		{/if}
+
+		{#if component}
+			<DictionarySection title="Used in">
+				<SeparatedList items={component.characters}>
+					{#snippet item(character)}
+						<span class="inline-flex items-center gap-1">
+							<ClickableHanziText text={character} current={null} />
+						</span>
+					{/snippet}
+				</SeparatedList>
+			</DictionarySection>
+		{/if}
+	{/snippet}
+</DictionaryScaffold>

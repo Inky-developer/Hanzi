@@ -268,9 +268,11 @@ const parseChar = (entry: Entry): StrokedHanzi | null => {
 		medians: sourceStrokeData.medians
 	};
 
+	const components = entry.components?.map((component) => component.character) ?? [];
 	// Chars have no traditional / simplified information, that will be populated by `expandHanziWithWord`
 	return {
 		text: entry.char,
+		components: nonEmpty([...new Set(components)]),
 		wordFrequency,
 		charFrequency,
 		characterHint: entry?.hint ?? '',

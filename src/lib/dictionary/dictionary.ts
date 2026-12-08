@@ -2,7 +2,8 @@ import {
 	type StoredDictEntry,
 	dictEntrySortFrequency,
 	meaningRanking,
-	type DictEntry
+	type DictEntry,
+	type Component
 } from '$lib/dictionary/types';
 import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
 
@@ -16,6 +17,7 @@ export class Dictionary {
 	constructor(
 		// entries, sorted descending by frequency
 		readonly entries: StoredDictEntry[],
+		private _components: Map<string, Component> | null,
 		private _maxEntryLength: number | null,
 		// Index chinese -> index
 		private readonly wordIndex: Map<string, number>,
@@ -37,7 +39,7 @@ export class Dictionary {
 			return index;
 		};
 
-		return new Dictionary(data, null, buildWordIndex(data), null, null);
+		return new Dictionary(data, null, null, buildWordIndex(data), null, null);
 	}
 
 	private buildIndex = (
@@ -87,6 +89,20 @@ export class Dictionary {
 
 	private getPinyinIndex = (): Index[] => (this.pinyinIndex ??= this.buildPinyinIndex());
 	private getEnglishIndex = (): Index[] => (this.englishIndex ??= this.buildEnglishIndex());
+
+	private buildComponentIndex = (): Map<string, Component> => {
+		const components: Map<string, Component> = new Map();
+		this.entries.forEach((entry) => {
+			entry.components?.forEach((component) => {
+				const existing = components.get(component) ?? { text: component, characters: [] };
+				existing.characters.push(entry.text);
+				components.set(component, existing);
+			});
+		});
+		return components;
+	};
+	private getComponents = (): Map<string, Component> =>
+		(this._components ??= this.buildComponentIndex());
 	maxEntryLength = (): number =>
 		(this._maxEntryLength ??= Math.max(...this.entries.map((it) => Array.from(it.text).length)));
 
@@ -101,6 +117,24 @@ export class Dictionary {
 			return null;
 		}
 		return { ...this.entries[index], rank: index + 1 };
+	}
+
+	lookupComponent(component: string): Component | null {
+		return this.getComponents().get(component) ?? null;
+	}
+
+	lookupEntryOrComponent(
+		text: string
+	): { type: 'entry'; entry: DictEntry } | { type: 'component'; component: Component } | null {
+		const entry = this.lookup(text);
+		if (entry !== null) {
+			return { type: 'entry', entry };
+		}
+		const component = this.lookupComponent(text);
+		if (component !== null) {
+			return { type: 'component', component: component };
+		}
+		return null;
 	}
 
 	// FIXME: Could be binary searched (requires sorting the index once)

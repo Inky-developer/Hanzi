@@ -6,24 +6,30 @@
 	const { text, current, showRuby }: { text: string; current: DictEntry | null; showRuby?: true } =
 		$props();
 
-	const entry = $derived(dictionary().lookup(text));
+	const entry = $derived(dictionary().lookupEntryOrComponent(text));
+	const isCurrent = $derived(entry?.type === 'entry' && entry.entry.rank === current?.rank);
+	const pinyin = $derived(
+		entry?.type === 'entry'
+			? entry.entry.meanings?.map((meaning) => meaning.pinyin).find((pinyin) => pinyin !== null)
+			: undefined
+	);
+	const urlText = $derived(
+		(entry?.type === 'entry' ? entry.entry.text : entry?.component.text) ?? text
+	);
 </script>
 
-{#snippet link(entryText: string)}
+{#snippet link()}
 	<a
-		href={getEntryURL(entryText)}
+		href={getEntryURL(urlText)}
 		class="text-lg text-ink-600 not-italic underline decoration-ink-600/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-500 dark:text-ink-300 dark:decoration-ink-300/30"
 		>{text}</a
 	>
 {/snippet}
 
-{#if entry !== null && entry?.rank !== current?.rank}
-	{@const pinyin = entry?.meanings
-		?.map((meaning) => meaning.pinyin)
-		.find((pinyin) => pinyin !== null)}
+{#if entry !== null && !isCurrent}
 	{#if showRuby && pinyin !== undefined}
 		<ruby>
-			{@render link(entry.text)}
+			{@render link()}
 			<rp>(</rp>
 			<rt
 				class="pb-0.5 font-sans text-sm font-normal tracking-wide text-paper-700 dark:text-paper-300"
@@ -32,7 +38,7 @@
 			<rp>)</rp>
 		</ruby>
 	{:else}
-		{@render link(entry.text)}
+		{@render link()}
 	{/if}
 {:else}
 	<span class="text-lg not-italic">{text}</span>

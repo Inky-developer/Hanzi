@@ -17,9 +17,11 @@
 
 	let strokeData: StrokeData | undefined = $state(undefined);
 	$effect(() => {
-		fetch(resolve('/(api)/api/stroke/[hanzi].json', { hanzi: char }))
-			.then((res) => res.json())
-			.then((data) => (strokeData = data));
+		fetch(resolve('/(api)/api/stroke/[hanzi].json', { hanzi: char })).then((res) => {
+			if (res.ok) {
+				res.json().then((data) => (strokeData = data));
+			}
+		});
 	});
 	let replayCount = $state(0);
 
