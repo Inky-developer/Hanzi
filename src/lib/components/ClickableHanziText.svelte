@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
+	import DictionaryLink from '$lib/components/dictionary/DictionaryLink.svelte';
 	import type { DictEntry } from '$lib/dictionary/types';
 	import { segmentText } from '$lib/dictionary/segmentation';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';

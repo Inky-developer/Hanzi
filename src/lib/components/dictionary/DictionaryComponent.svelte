@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { type Component } from '$lib/dictionary/types';
 	import Hanzi from '$lib/components/Hanzi.svelte';
-	import DictionarySection from '$lib/components/DictionarySection.svelte';
+	import DictionarySection from '$lib/components/dictionary/DictionarySection.svelte';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
-	import DictionaryScaffold from '$lib/components/DictionaryScaffold.svelte';
+	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
 
 	const { entry }: { entry: Component } = $props();
 </script>

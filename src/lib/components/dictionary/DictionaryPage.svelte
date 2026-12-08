@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import DictionaryWord from '$lib/components/DictionaryWord.svelte';
+	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
+	import DictionaryWord from '$lib/components/dictionary/DictionaryWord.svelte';
 	import { EMPTY_DICTIONARY } from '$lib/dictionary/dictionary';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 	import { asset } from '$app/paths';
-	import DictionaryComponent from '$lib/components/DictionaryComponent.svelte';
+	import DictionaryComponent from '$lib/components/dictionary/DictionaryComponent.svelte';
 
 	const { word }: { word: string } = $props();
 	const wordEntry = $derived(dictionary().lookup(word));

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { DictEntry } from '$lib/dictionary/types';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
+	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
 	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
 
 	const { text, current, showRuby }: { text: string; current: DictEntry | null; showRuby?: true } =

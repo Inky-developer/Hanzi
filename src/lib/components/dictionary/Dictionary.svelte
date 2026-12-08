@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Search from '$lib/components/Search.svelte';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import DictionaryPage from '$lib/components/DictionaryPage.svelte';
+	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
+	import DictionaryPage from '$lib/components/dictionary/DictionaryPage.svelte';
 
 	const { word }: { word: string } = $props();
 	const entry = $derived(dictionary().lookup(word));

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { type DictEntry } from '$lib/dictionary/types';
 	import Hanzi from '$lib/components/Hanzi.svelte';
-	import DictionarySection from '$lib/components/DictionarySection.svelte';
+	import DictionarySection from '$lib/components/dictionary/DictionarySection.svelte';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
 	import Speaker from '$lib/components/Speaker.svelte';
 	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
-	import DictionaryScaffold from '$lib/components/DictionaryScaffold.svelte';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
+	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
+	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
 
 	const { entry }: { entry: DictEntry } = $props();
 

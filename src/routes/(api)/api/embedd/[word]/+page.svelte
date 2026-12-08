@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import DictionaryPage from '$lib/components/DictionaryPage.svelte';
+	import DictionaryPage from '$lib/components/dictionary/DictionaryPage.svelte';
 
 	const { params }: PageProps = $props();
 </script>
