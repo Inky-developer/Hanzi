@@ -8,6 +8,7 @@
 	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
 	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
 	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
+	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
 
 	const { entry }: { entry: DictEntry } = $props();
 
@@ -115,7 +116,7 @@
 				<SeparatedList items={entry.components}>
 					{#snippet item(component)}
 						<span class="inline-flex items-center gap-1">
-							<ClickableHanziText text={component} current={entry} />
+							<DictionaryLink text={component} current={entry} />
 						</span>
 					{/snippet}
 				</SeparatedList>
@@ -127,7 +128,7 @@
 				<SeparatedList items={component.characters}>
 					{#snippet item(character)}
 						<span class="inline-flex items-center gap-1">
-							<ClickableHanziText text={character} current={null} />
+							<DictionaryLink text={character} current={null} />
 						</span>
 					{/snippet}
 				</SeparatedList>

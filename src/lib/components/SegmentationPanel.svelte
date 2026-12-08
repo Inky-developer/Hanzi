@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { segmentText } from '$lib/dictionary/segmentation';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import DictionaryLink from '$lib/components/dictionary/DictionaryLink.svelte';
+	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
 	import { resolve } from '$app/paths';
 	import { getSegmentationTextState } from '$lib/state/segmentationTextState.svelte';
 	import Speaker from '$lib/components/Speaker.svelte';

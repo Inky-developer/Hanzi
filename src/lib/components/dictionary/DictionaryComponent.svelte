@@ -2,9 +2,9 @@
 	import { type Component } from '$lib/dictionary/types';
 	import Hanzi from '$lib/components/Hanzi.svelte';
 	import DictionarySection from '$lib/components/dictionary/DictionarySection.svelte';
-	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
 	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
+	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
 
 	const { entry }: { entry: Component } = $props();
 </script>
@@ -19,7 +19,7 @@
 				<SeparatedList items={entry.characters}>
 					{#snippet item(component)}
 						<span class="inline-flex items-center gap-1">
-							<ClickableHanziText text={component} current={null} />
+							<DictionaryLink text={component} current={null} />
 						</span>
 					{/snippet}
 				</SeparatedList>
