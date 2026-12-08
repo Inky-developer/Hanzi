@@ -228,6 +228,16 @@ const combineMeanings = (meanings: Meaning[]): Meaning[] => {
 	return byPinyin.values().toArray();
 };
 
+const COMPONENT_PLACEHOLDER_CHAR = '◎';
+const parseComponents = (rawComponents: Entry['components']): NonEmpty<string> | undefined =>
+	nonEmpty([
+		...new Set(
+			rawComponents
+				?.map((component) => component.character)
+				.filter((char) => char !== COMPONENT_PLACEHOLDER_CHAR) ?? []
+		)
+	]);
+
 // Marks relevant keys of meaning. If a meaning as no keys marked as relevant, it will be dropped to not pollute
 // the dictionary.
 const RelevantMeaningFields: Record<keyof Meaning, boolean> = {
@@ -268,7 +278,7 @@ const parseChar = (entry: Entry): StrokedHanzi | null => {
 		medians: sourceStrokeData.medians
 	};
 
-	const components = entry.components?.map((component) => component.character) ?? [];
+	const components = parseComponents(entry.components);
 	// Chars have no traditional / simplified information, that will be populated by `expandHanziWithWord`
 	return {
 		text: entry.char,
