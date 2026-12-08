@@ -1,13 +1,10 @@
 <script lang="ts">
-	import type { StoredDictEntry } from '$lib/dictionary/types';
+	import type { DictEntry } from '$lib/dictionary/types';
 	import { dictionary } from '$lib/state/dictionaryState.svelte';
 	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
 
-	const {
-		text,
-		current,
-		showRuby
-	}: { text: string; current: StoredDictEntry | null; showRuby?: true } = $props();
+	const { text, current, showRuby }: { text: string; current: DictEntry | null; showRuby?: true } =
+		$props();
 
 	const entry = $derived(dictionary().lookup(text));
 </script>
@@ -20,7 +17,7 @@
 	>
 {/snippet}
 
-{#if entry !== null && entry !== current}
+{#if entry !== null && entry?.rank !== current?.rank}
 	{@const pinyin = entry?.meanings
 		?.map((meaning) => meaning.pinyin)
 		.find((pinyin) => pinyin !== null)}
