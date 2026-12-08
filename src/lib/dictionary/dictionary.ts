@@ -93,11 +93,13 @@ export class Dictionary {
 	private buildComponentIndex = (): Map<string, Component> => {
 		const components: Map<string, Component> = new Map();
 		this.entries.forEach((entry) => {
-			entry.components?.forEach((component) => {
-				const existing = components.get(component) ?? { text: component, characters: [] };
-				existing.characters.push(entry.text);
-				components.set(component, existing);
-			});
+			if ('components' in entry && entry.components) {
+				entry.components.forEach((component) => {
+					const existing = components.get(component) ?? { text: component, characters: [] };
+					existing.characters.push(entry.text);
+					components.set(component, existing);
+				});
+			}
 		});
 		return components;
 	};

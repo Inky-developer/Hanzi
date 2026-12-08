@@ -27,8 +27,6 @@ export const meaningRanking = (meaning: Meaning): number =>
 
 export type Common = {
 	text: string;
-	// The components this character is made out of
-	components?: NonEmpty<string>;
 	// Simplified variants always take precedence in this app.
 	// `traditional` only contains traditional variants that are different to the simplified text.
 	traditional?: NonEmpty<string>;
@@ -59,6 +57,8 @@ export type KeyedStrokeData = StrokeData & { char: string };
 export type Hanzi = Common & {
 	charFrequency: number;
 	characterHint: string;
+	// The components this character is made out of
+	components?: NonEmpty<string>;
 };
 
 export type Component = {

@@ -111,7 +111,7 @@
 			</DictionarySection>
 		{/if}
 
-		{#if entry.components}
+		{#if 'components' in entry && entry.components}
 			<DictionarySection title="Components">
 				<SeparatedList items={entry.components}>
 					{#snippet item(component)}
