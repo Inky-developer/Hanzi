@@ -1,0 +1,27 @@
+import { describe, test } from 'vitest';
+import { readFileSync } from 'fs';
+import type { DictEntry } from '$lib/dictionary/types';
+import { Dictionary } from '$lib/dictionary/dictionary';
+
+describe('dictionary', async () => {
+	const data: DictEntry[] = JSON.parse(readFileSync('static/generated/data.json', 'utf-8'));
+
+	test('benchmarks', async ({ bench }) => {
+		await bench('initialize', () => {
+			Dictionary.fromStorage(data);
+		}).run();
+
+		let dictionary = Dictionary.fromStorage(data);
+		await bench(
+			'initialize components',
+			{
+				beforeEach: () => {
+					dictionary = Dictionary.fromStorage(data);
+				}
+			},
+			() => {
+				dictionary.lookupComponent('');
+			}
+		).run();
+	});
+});
