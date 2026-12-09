@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { type DictEntry } from '$lib/dictionary/types';
+	import { loadCharStrokes } from '$lib/dictionary/loadDictionary';
+	import CharacterComponents from '$lib/components/dictionary/CharacterComponents.svelte';
 	import Hanzi from '$lib/components/Hanzi.svelte';
 	import DictionarySection from '$lib/components/dictionary/DictionarySection.svelte';
 	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
@@ -9,11 +11,16 @@
 	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
 	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
 	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
+	import type { NonEmpty } from '$lib/utils/types';
 
 	const { entry }: { entry: DictEntry } = $props();
 
 	const hanzis = $derived(Array.from(entry.text));
 	const component = $derived(dictionary().lookupComponent(entry.text));
+
+	const strokeData = $derived(
+		entry.type === 'hanzi' && entry.components ? loadCharStrokes(entry.text) : undefined
+	);
 </script>
 
 {#snippet labeledHanziList(label: string, items: string[])}
@@ -111,9 +118,9 @@
 			</DictionarySection>
 		{/if}
 
-		{#if 'components' in entry && entry.components}
+		{#snippet fallbackComponents(components: NonEmpty<string>)}
 			<DictionarySection title="Components">
-				<SeparatedList items={entry.components}>
+				<SeparatedList items={components}>
 					{#snippet item(component)}
 						<span class="inline-flex items-center gap-1">
 							<DictionaryLink text={component} current={entry} />
@@ -121,7 +128,21 @@
 					{/snippet}
 				</SeparatedList>
 			</DictionarySection>
-		{/if}
+		{/snippet}
+
+		{#await strokeData then loadedStrokes}
+			{#if loadedStrokes?.components}
+				<DictionarySection title="Components" fullWidth>
+					<CharacterComponents components={loadedStrokes.components} current={entry} />
+				</DictionarySection>
+			{:else if 'components' in entry && entry.components}
+				{@render fallbackComponents(entry.components)}
+			{/if}
+		{:catch}
+			{#if 'components' in entry && entry.components}
+				{@render fallbackComponents(entry.components)}
+			{/if}
+		{/await}
 
 		{#if component}
 			<DictionarySection title="Used in">

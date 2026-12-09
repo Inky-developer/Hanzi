@@ -1,10 +1,11 @@
 import { Dictionary } from '$lib/dictionary/dictionary';
-import { asset } from '$app/paths';
+import { asset, resolve } from '$app/paths';
 import { Strokes } from '$lib/dictionary/strokes';
-import type { KeyedStrokeData } from '$lib/dictionary/types';
+import type { KeyedStrokeData, StrokeData } from '$lib/dictionary/types';
 
 let cachedDictionary: Promise<Dictionary> | undefined;
 let cachedStrokes: Promise<Strokes> | undefined;
+const cachedCharStrokes = new Map<string, Promise<StrokeData | undefined>>();
 
 /** Loads the dictionary once and reuses it for all subsequent calls. */
 export const loadDictionary = (fetch: typeof globalThis.fetch): Promise<Dictionary> =>
@@ -24,3 +25,17 @@ export const loadStrokes = (fetch: typeof globalThis.fetch): Promise<Strokes> =>
 			cachedStrokes = undefined;
 			throw error;
 		}));
+
+export const loadCharStrokes = (char: string): Promise<StrokeData | undefined> => {
+	const cached = cachedCharStrokes.get(char);
+	if (cached !== undefined) return cached;
+
+	const strokes = fetch(resolve('/(api)/api/stroke/[hanzi].json', { hanzi: char }))
+		.then((res): Promise<StrokeData> | undefined => (res.ok ? res.json() : undefined))
+		.catch((error) => {
+			cachedCharStrokes.delete(char);
+			throw error;
+		});
+	cachedCharStrokes.set(char, strokes);
+	return strokes;
+};

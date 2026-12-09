@@ -42,18 +42,6 @@ export type Common = {
 
 export type Word = Common;
 
-/**
- * Stroke graphics in the makeMeAHanzi format: https://github.com/skishore/makemeahanzi/tree/master#graphicstxt-keys.
- * The strokes are svg instructions for drawing the character and the medians are a list of points per stroke that is
- * used for animation the character.
- */
-export type StrokeData = {
-	strokes: string[];
-	medians: [number, number][][];
-};
-
-export type KeyedStrokeData = StrokeData & { char: string };
-
 export type Hanzi = Common & {
 	charFrequency: number;
 	characterHint: string;
@@ -65,3 +53,42 @@ export type Component = {
 	text: string;
 	characters: string[];
 };
+
+/** The role a component plays in a character */
+export type ComponentType =
+	| 'iconic'
+	| 'meaning'
+	| 'sound'
+	| 'remnant'
+	| 'distinguishing'
+	| 'unknown'
+	| 'simplified'
+	| 'deleted';
+
+/** Additional tags that can be applied to a component to further specify its origin */
+export type ComponentTag = 'oldPronunciation' | 'componentModified' | 'isFromOriginalMeaning';
+
+/**
+ * A component of a character with an explanation of its role and the indices of the strokes that draw it.
+ */
+export type StrokeComponent = {
+	character: string | null;
+	types?: NonEmpty<ComponentType>;
+	tags?: NonEmpty<ComponentTag>;
+	hint?: string;
+	// The indexes of the strokes in `StrokeData` that belong to this component
+	strokes?: number[];
+};
+
+/**
+ * Stroke graphics in the makeMeAHanzi format: https://github.com/skishore/makemeahanzi/tree/master#graphicstxt-keys.
+ * The strokes are svg instructions for drawing the character and the medians are a list of points per stroke that is
+ * used for animation the character.
+ */
+export type StrokeData = {
+	strokes: string[];
+	medians: [number, number][][];
+	components?: NonEmpty<StrokeComponent>;
+};
+
+export type KeyedStrokeData = StrokeData & { char: string };

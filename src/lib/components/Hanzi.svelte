@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { fade, type FadeParams } from 'svelte/transition';
-	import { resolve } from '$app/paths';
 	import type { StrokeData } from '$lib/dictionary/types';
+	import { loadCharStrokes } from '$lib/dictionary/loadDictionary';
+	import { componentColor } from '$lib/dictionary/componentColor';
 
 	type Point = [number, number];
 
@@ -17,11 +18,9 @@
 
 	let strokeData: StrokeData | undefined = $state(undefined);
 	$effect(() => {
-		fetch(resolve('/(api)/api/stroke/[hanzi].json', { hanzi: char })).then((res) => {
-			if (res.ok) {
-				res.json().then((data) => (strokeData = data));
-			}
-		});
+		loadCharStrokes(char)
+			.then((data) => (strokeData = data))
+			.catch(() => {});
 	});
 	let replayCount = $state(0);
 
@@ -37,12 +36,26 @@
 		const strokes = strokeData;
 		if (strokes === undefined) return undefined;
 
+		const strokeComponents = new Map(
+			strokes.components?.flatMap(
+				(component, index) => component.strokes?.map((strokeIndex) => [index, strokeIndex]) ?? []
+			) ?? []
+		);
 		let delay = FADE_IN_DURATION_MS / 1000;
 		return strokes.strokes.map((stroke, index) => {
 			const median = strokes.medians[index];
 			const length = lineLength(median);
 			const duration = (length + MEDIAN_STROKE_WIDTH) / DRAWING_SPEED_UNITS_PER_SECOND;
-			const animationInfo = { stroke, median: polylinePath(median), length, duration, delay };
+			const component = strokeComponents.get(index);
+			const color = component === undefined ? undefined : componentColor(component);
+			const animationInfo = {
+				stroke,
+				median: polylinePath(median),
+				length,
+				duration,
+				delay,
+				color
+			};
 			delay += duration;
 			return animationInfo;
 		});
@@ -61,7 +74,7 @@
 			<svg
 				viewBox="0 0 1024 1024"
 				xmlns="http://www.w3.org/2000/svg"
-				class="size-24 rounded-lg bg-paper-700 text-paper-50 dark:bg-paper-400 dark:text-paper-900"
+				class="inverted-surface size-24 rounded-lg bg-paper-700 text-paper-50 dark:bg-paper-400 dark:text-paper-900"
 			>
 				<title>{char}</title>
 				<g class="helper-lines" stroke-dasharray="1,1" stroke-width="1" transform="scale(4, 4)">
@@ -92,7 +105,7 @@
 					>
 						<g class="glyph-outlines">
 							{#each animatedStrokes as stroke, index (index)}
-								<path d={stroke.stroke}></path>
+								<path d={stroke.stroke} style:--stroke-color={stroke.color}></path>
 							{/each}
 						</g>
 						{#each animatedStrokes as stroke, index (index)}
@@ -101,6 +114,7 @@
 							</clipPath>
 							<path
 								class="glyph-median"
+								style:--stroke-color={stroke.color}
 								d={stroke.median}
 								clip-path="url(#{id}-clip-{index})"
 								style:--length="{stroke.length}px"
@@ -127,13 +141,16 @@
 	}
 
 	.glyph-outlines {
-		fill: currentColor;
 		opacity: 0.25;
+	}
+
+	.glyph-outlines path {
+		fill: var(--stroke-color, currentColor);
 	}
 
 	.glyph-median {
 		fill: none;
-		stroke: currentColor;
+		stroke: var(--stroke-color, currentColor);
 		stroke-linecap: round;
 		stroke-width: var(--median-stroke-width);
 		stroke-dasharray: var(--length) calc(var(--length) + 2 * var(--median-stroke-width));

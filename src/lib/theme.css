@@ -28,6 +28,16 @@
 	color-scheme: light dark;
 }
 
+.inverted-surface {
+	color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	.inverted-surface {
+		color-scheme: light;
+	}
+}
+
 /* Quieter, thinner scrollbars inside the panes */
 @supports (scrollbar-width: thin) {
 	.scroll-thin {

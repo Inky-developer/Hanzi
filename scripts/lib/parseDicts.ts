@@ -5,6 +5,8 @@ import {
 	type Hanzi,
 	type Meaning,
 	meaningRanking,
+	type ComponentType,
+	type StrokeComponent,
 	type StrokeData,
 	type Word
 } from '$lib/dictionary/types';
@@ -35,16 +37,6 @@ type CharacterImage = {
 	/** Stroke indices per component */
 	fragments?: number[][];
 };
-
-type ComponentType =
-	| 'iconic'
-	| 'meaning'
-	| 'sound'
-	| 'remnant'
-	| 'distinguishing'
-	| 'unknown'
-	| 'simplified'
-	| 'deleted';
 
 type CharacterComponent = {
 	type: ComponentType[];
@@ -238,6 +230,36 @@ const parseComponents = (rawComponents: Entry['components']): NonEmpty<string> |
 		)
 	]);
 
+// Pairs each fragment of the glyph data with its component description
+const parseStrokeComponents = (
+	components: CharacterComponent[] | undefined,
+	fragments: number[][] | null | undefined
+): NonEmpty<StrokeComponent> | undefined => {
+	if (!components) return undefined;
+
+	const pairedFragments =
+		fragments && components.length >= 2 && fragments.length >= components.length
+			? fragments
+			: undefined;
+	return nonEmpty(
+		components.map((component, index) => ({
+			character: component.character === COMPONENT_PLACEHOLDER_CHAR ? null : component.character,
+			types: nonEmpty(component.type),
+			hint: component.hint ?? undefined,
+			strokes: pairedFragments?.[index],
+			tags: nonEmpty(
+				(
+					[
+						component.isOldPronunciation ? 'oldPronunciation' : null,
+						component.isFromOriginalMeaning ? 'isFromOriginalMeaning' : null,
+						component.isGlyphChanged ? 'componentModified' : null
+					] as const
+				).filter((it) => it !== null)
+			)
+		}))
+	);
+};
+
 // Marks relevant keys of meaning. If a meaning as no keys marked as relevant, it will be dropped to not pollute
 // the dictionary.
 const RelevantMeaningFields: Record<keyof Meaning, boolean> = {
@@ -270,12 +292,16 @@ const parseChar = (entry: Entry): StrokedHanzi | null => {
 		entry.statistics?.movieWordCountPercent ??
 		charFrequency;
 
-	const sourceStrokeData =
-		entry?.data ??
-		entry?.images?.find((img) => img.type === 'Regular' && img.data !== undefined)?.data;
+	const regularImage = entry.images?.find(
+		(img) => img.type === 'Regular' && img.data !== undefined
+	);
+	const [sourceStrokeData, sourceFragments] = entry.data
+		? [entry.data, entry.fragments]
+		: [regularImage?.data, regularImage?.fragments];
 	const strokeData: StrokeData | undefined = sourceStrokeData && {
 		strokes: sourceStrokeData.strokes,
-		medians: sourceStrokeData.medians
+		medians: sourceStrokeData.medians,
+		components: parseStrokeComponents(entry.components, sourceFragments)
 	};
 
 	const components = parseComponents(entry.components);
