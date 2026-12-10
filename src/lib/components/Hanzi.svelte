@@ -38,7 +38,7 @@
 
 		const strokeComponents = new Map(
 			strokes.components?.flatMap(
-				(component, index) => component.strokes?.map((strokeIndex) => [index, strokeIndex]) ?? []
+				(component, index) => component.strokes?.map((strokeIndex) => [strokeIndex, index]) ?? []
 			) ?? []
 		);
 		let delay = FADE_IN_DURATION_MS / 1000;
