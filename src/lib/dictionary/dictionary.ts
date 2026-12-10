@@ -3,7 +3,10 @@ import {
 	dictEntrySortFrequency,
 	meaningRanking,
 	type DictEntry,
-	type Component
+	type Component,
+	type StoredData,
+	type ComponentMeta,
+	type DictEntryOrComponent
 } from '$lib/dictionary/types';
 import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
 
@@ -17,6 +20,7 @@ export class Dictionary {
 	constructor(
 		// entries, sorted descending by frequency
 		readonly entries: StoredDictEntry[],
+		private readonly _storedComponents: ComponentMeta[],
 		private _components: Map<string, Component> | null,
 		private _maxEntryLength: number | null,
 		// Index chinese -> index
@@ -27,19 +31,26 @@ export class Dictionary {
 		private englishIndex: Index[] | null
 	) {}
 
-	static fromStorage(data: StoredDictEntry[]): Dictionary {
-		const buildWordIndex = (data: StoredDictEntry[]): Map<string, number> => {
+	static fromStorage(data: StoredData): Dictionary {
+		const buildWordIndex = (entries: StoredDictEntry[]): Map<string, number> => {
 			// Simplified text has precedence over traditional text
 			const index: Map<string, number> = new Map();
 			const insertIfMissing = (key: string, i: number) => {
 				if (!index.has(key)) index.set(key, i);
 			};
-			data.forEach((entry, i) => insertIfMissing(entry.text, i));
-			data.forEach((entry, i) => entry.traditional?.forEach((trad) => insertIfMissing(trad, i)));
+			entries.forEach((entry, i) => insertIfMissing(entry.text, i));
+			entries.forEach((entry, i) => entry.traditional?.forEach((trad) => insertIfMissing(trad, i)));
 			return index;
 		};
-
-		return new Dictionary(data, null, null, buildWordIndex(data), null, null);
+		return new Dictionary(
+			data.entries,
+			data.components,
+			null,
+			null,
+			buildWordIndex(data.entries),
+			null,
+			null
+		);
 	}
 
 	private buildIndex = (
@@ -91,11 +102,20 @@ export class Dictionary {
 	private getEnglishIndex = (): Index[] => (this.englishIndex ??= this.buildEnglishIndex());
 
 	private buildComponentIndex = (): Map<string, Component> => {
-		const components: Map<string, Component> = new Map();
+		const components: Map<string, Component> = new Map(
+			this._storedComponents.map((component) => [
+				component.text,
+				{ ...component, characters: [], type: 'component' }
+			])
+		);
 		this.entries.forEach((entry) => {
 			if ('components' in entry && entry.components) {
 				entry.components.forEach((component) => {
-					const existing = components.get(component) ?? { text: component, characters: [] };
+					const existing = components.get(component) ?? {
+						text: component,
+						characters: [],
+						type: 'component'
+					};
 					existing.characters.push(entry.text);
 					components.set(component, existing);
 				});
@@ -126,18 +146,8 @@ export class Dictionary {
 		return this.getComponents().get(component) ?? null;
 	}
 
-	lookupEntryOrComponent(
-		text: string
-	): { type: 'entry'; entry: DictEntry } | { type: 'component'; component: Component } | null {
-		const entry = this.lookup(text);
-		if (entry !== null) {
-			return { type: 'entry', entry };
-		}
-		const component = this.lookupComponent(text);
-		if (component !== null) {
-			return { type: 'component', component: component };
-		}
-		return null;
+	lookupEntryOrComponent(text: string): DictEntryOrComponent | null {
+		return this.lookup(text) ?? this.lookupComponent(text);
 	}
 
 	// FIXME: Could be binary searched (requires sorting the index once)
@@ -211,7 +221,7 @@ export class Dictionary {
 	}
 }
 
-export const EMPTY_DICTIONARY = Dictionary.fromStorage([]);
+export const EMPTY_DICTIONARY = Dictionary.fromStorage({ entries: [], components: [] });
 
 export const normalizePinyinSearch = (pinyin: string): string =>
 	removeToneMarks(pinyin.replaceAll(/\s/g, '')).toLowerCase();

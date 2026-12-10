@@ -1,21 +1,23 @@
 <script lang="ts">
-	import type { DictEntry } from '$lib/dictionary/types';
+	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '$lib/dictionary/types';
 	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
 	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
-
-	const { text, current, showRuby }: { text: string; current: DictEntry | null; showRuby?: true } =
-		$props();
+	const {
+		text,
+		current,
+		showRuby
+	}: { text: string; current: DictEntryOrComponent | null; showRuby?: true } = $props();
 
 	const entry = $derived(dictionary().lookupEntryOrComponent(text));
-	const isCurrent = $derived(entry?.type === 'entry' && entry.entry.rank === current?.rank);
+	const isCurrent = $derived(
+		entry !== null && current !== null && dictEntryOrComponentEq(entry, current)
+	);
 	const pinyin = $derived(
-		entry?.type === 'entry'
-			? entry.entry.meanings?.map((meaning) => meaning.pinyin).find((pinyin) => pinyin !== null)
+		entry !== null && entry.type !== 'component'
+			? entry.meanings?.map((meaning) => meaning.pinyin).find((pinyin) => pinyin !== null)
 			: undefined
 	);
-	const urlText = $derived(
-		(entry?.type === 'entry' ? entry.entry.text : entry?.component.text) ?? text
-	);
+	const urlText = $derived(entry?.text ?? text);
 </script>
 
 {#snippet link()}

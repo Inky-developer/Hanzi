@@ -7,6 +7,7 @@ import { basename, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { joinExampleSentences, type ExampleSentenceSources } from './lib/joinExampleSentences.ts';
 import preprocessExampleSentences from './lib/preprocessExampleSentences.ts';
+import type { StoredData } from '$lib/dictionary/types';
 
 const DOWNLOAD_DIR = 'data/';
 const HANZI_PATH = join(DOWNLOAD_DIR, 'dictionary_char.jsonl');
@@ -116,10 +117,11 @@ await Promise.all([downloadFullDictionary(), downloadExampleSentences()]);
 
 await joinExampleSentences(EXAMPLE_SENTENCE_SOURCES, COMBINED_SENTENCES_PATH);
 
-const { entries, strokes } = await preprocessDictEntries(COMBINED_PATH);
+const { entries, components, strokes } = await preprocessDictEntries(COMBINED_PATH);
 const entriesWithSentences = preprocessExampleSentences(COMBINED_SENTENCES_PATH, entries);
+const storedData: StoredData = { entries: entriesWithSentences, components };
 mkdirSync('static/generated', { recursive: true });
 await Promise.all([
-	writeFile('static/generated/data.json', JSON.stringify(entriesWithSentences)),
+	writeFile('static/generated/data.json', JSON.stringify(storedData)),
 	writeFile('static/generated/strokes.json', JSON.stringify(strokes))
 ]);

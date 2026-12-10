@@ -5,6 +5,7 @@
 	import SeparatedList from '$lib/components/SeparatedList.svelte';
 	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
 	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
+	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
 
 	const { entry }: { entry: Component } = $props();
 </script>
@@ -14,6 +15,16 @@
 		<Hanzi char={entry.text} />
 	{/snippet}
 	{#snippet body()}
+		<DictionarySection title="Component">
+			{entry.text}
+		</DictionarySection>
+
+		{#if entry.description !== undefined}
+			<DictionarySection title="Glossary" fullWidth>
+				<ClickableHanziText text={entry.description} current={entry} />
+			</DictionarySection>
+		{/if}
+
 		{#if entry.characters.length > 0}
 			<DictionarySection title="Characters">
 				<SeparatedList items={entry.characters}>

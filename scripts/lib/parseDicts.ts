@@ -8,12 +8,15 @@ import {
 	type ComponentType,
 	type StrokeComponent,
 	type StrokeData,
-	type Word
+	type Word,
+	type ComponentMeta
 } from '$lib/dictionary/types';
 import readLines from './readLines.ts';
 import { isNonEmpty, type NonEmpty, nonEmpty } from '$lib/utils/types';
 
 type StrokedHanzi = Hanzi & { strokeData?: StrokeData };
+
+export type StrokedComponentMeta = ComponentMeta & { strokeData?: StrokeData };
 
 export type StrokedDictEntry =
 	Exclude<StoredDictEntry, { type: 'hanzi' }> | ({ type: 'hanzi' } & StrokedHanzi);
@@ -230,6 +233,20 @@ const parseComponents = (rawComponents: Entry['components']): NonEmpty<string> |
 		)
 	]);
 
+// Marks relevant keys of meaning. If a meaning as no keys marked as relevant, it will be dropped to not pollute
+// the dictionary.
+const RelevantMeaningFields: Record<keyof Meaning, boolean> = {
+	pinyin: false,
+	rankingFactor: false,
+	english: true,
+	variantOf: true,
+	countingWords: true
+};
+const isMeaningEmpty = (meaning: Meaning): boolean =>
+	(Object.keys(meaning) as (keyof Meaning)[]).every(
+		(key) => !RelevantMeaningFields[key] || meaning[key] === undefined
+	);
+
 // Pairs each fragment of the glyph data with its component description
 const parseStrokeComponents = (
 	components: CharacterComponent[] | undefined,
@@ -260,19 +277,21 @@ const parseStrokeComponents = (
 	);
 };
 
-// Marks relevant keys of meaning. If a meaning as no keys marked as relevant, it will be dropped to not pollute
-// the dictionary.
-const RelevantMeaningFields: Record<keyof Meaning, boolean> = {
-	pinyin: false,
-	rankingFactor: false,
-	english: true,
-	variantOf: true,
-	countingWords: true
-};
-const isMeaningEmpty = (meaning: Meaning): boolean =>
-	(Object.keys(meaning) as (keyof Meaning)[]).every(
-		(key) => !RelevantMeaningFields[key] || meaning[key] === undefined
+const parseStrokeData = (entry: Entry): StrokeData | undefined => {
+	const regularImage = entry.images?.find(
+		(img) => img.type === 'Regular' && img.data !== undefined
 	);
+	const [sourceStrokeData, sourceFragments] = entry.data
+		? [entry.data, entry.fragments]
+		: [regularImage?.data, regularImage?.fragments];
+	return (
+		sourceStrokeData && {
+			strokes: sourceStrokeData.strokes,
+			medians: sourceStrokeData.medians,
+			components: parseStrokeComponents(entry.components, sourceFragments)
+		}
+	);
+};
 
 const parseChar = (entry: Entry): StrokedHanzi | null => {
 	if (isNonHskVariant(entry) || isTraditionalOnly(entry)) {
@@ -292,17 +311,7 @@ const parseChar = (entry: Entry): StrokedHanzi | null => {
 		entry.statistics?.movieWordCountPercent ??
 		charFrequency;
 
-	const regularImage = entry.images?.find(
-		(img) => img.type === 'Regular' && img.data !== undefined
-	);
-	const [sourceStrokeData, sourceFragments] = entry.data
-		? [entry.data, entry.fragments]
-		: [regularImage?.data, regularImage?.fragments];
-	const strokeData: StrokeData | undefined = sourceStrokeData && {
-		strokes: sourceStrokeData.strokes,
-		medians: sourceStrokeData.medians,
-		components: parseStrokeComponents(entry.components, sourceFragments)
-	};
+	const strokeData = parseStrokeData(entry);
 
 	const components = parseComponents(entry.components);
 	// Chars have no traditional / simplified information, that will be populated by `expandHanziWithWord`
@@ -453,7 +462,7 @@ const cleanupMeanings = <T extends Common>(
 	};
 };
 
-export default async (dictionaryPath: string): Promise<StrokedDictEntry[]> => {
+const parseEntries = (entries: DictionaryEntry[]): StrokedDictEntry[] => {
 	const chars: StrokedHanzi[] = [];
 	const words: Map<string, Word> = new Map();
 	const wordsWithoutFrequency: WordEntry[] = [];
@@ -465,23 +474,7 @@ export default async (dictionaryPath: string): Promise<StrokedDictEntry[]> => {
 		words.set(word.text, existing === undefined ? word : mergeWords(existing, word));
 	};
 
-	let lineNumber = 0;
-	const startTime = performance.now();
-	console.log('Processing wiktionary dump');
-	await readLines(dictionaryPath, (line): void => {
-		lineNumber += 1;
-		if (!line) return;
-
-		let entry: DictionaryEntry;
-		try {
-			entry = JSON.parse(line);
-		} catch (e) {
-			console.error(`length ${line.length}`);
-			console.error(`head ${JSON.stringify(line.slice(0, 120))}`);
-			console.error(`tail ${JSON.stringify(line.slice(-120))}`);
-			throw new Error(`Unable to parse dictionary entry at line ${lineNumber}: ${e}`, { cause: e });
-		}
-
+	entries.forEach((entry) => {
 		if ('char' in entry) {
 			const hanzi = parseChar(entry);
 			if (hanzi !== null) {
@@ -521,7 +514,7 @@ export default async (dictionaryPath: string): Promise<StrokedDictEntry[]> => {
 		return expandHanziWithWord(hanzi, hanziWord);
 	});
 
-	const entries = [
+	const parsedEntries = [
 		...combinedChars.map((it): StrokedDictEntry => ({
 			type: 'hanzi',
 			...cleanupMeanings(it, pinyinCounts.get(it.text))
@@ -534,10 +527,65 @@ export default async (dictionaryPath: string): Promise<StrokedDictEntry[]> => {
 				...cleanupMeanings(it, undefined)
 			}))
 	];
-	entries.sort((a, b) => dictEntrySortFrequency(b) - dictEntrySortFrequency(a));
+	return parsedEntries.sort((a, b) => dictEntrySortFrequency(b) - dictEntrySortFrequency(a));
+};
+
+const parseComponent = (line: Entry): StrokedComponentMeta => {
+	return {
+		text: line.char,
+		description: line.hint ?? line.gloss,
+		strokeData: parseStrokeData(line)
+	};
+};
+
+const readComponents = (
+	parsedLines: DictionaryEntry[],
+	entries: StrokedDictEntry[]
+): StrokedComponentMeta[] => {
+	const usedComponents = new Set(
+		entries.flatMap((entry) => (entry.type === 'hanzi' ? (entry.components ?? []) : []))
+	);
+	const lookupKeys = new Set(
+		entries.flatMap((entry) => [entry.text, ...(entry.traditional ?? [])])
+	);
+
+	return parsedLines
+		.filter((line): line is Entry => 'char' in line)
+		.filter((line) => usedComponents.has(line.char) && !lookupKeys.has(line.char))
+		.map(parseComponent);
+};
+
+function parseLine(line: string, lineNumber: number): DictionaryEntry {
+	try {
+		return JSON.parse(line);
+	} catch (e) {
+		console.error(`length ${line.length}`);
+		console.error(`head ${JSON.stringify(line.slice(0, 120))}`);
+		console.error(`tail ${JSON.stringify(line.slice(-120))}`);
+		throw new Error(`Unable to parse dictionary entry at line ${lineNumber}: ${e}`, { cause: e });
+	}
+}
+
+export default async (
+	dictionaryPath: string
+): Promise<{ entries: StrokedDictEntry[]; components: StrokedComponentMeta[] }> => {
+	const startTime = performance.now();
+	console.log('Processing wiktionary dump');
+
+	const parsedLines: DictionaryEntry[] = [];
+	let lineNumber = 0;
+	await readLines(dictionaryPath, (line) => {
+		lineNumber += 1;
+		if (!line) return;
+
+		const entry = parseLine(line, lineNumber);
+		parsedLines.push(entry);
+	});
+	const entries = parseEntries(parsedLines);
+	const components = readComponents(parsedLines, entries);
 
 	console.log(`Finished in ${(performance.now() - startTime) / 1000} s`);
 	console.log(`${entries.length} entries`);
 
-	return entries;
+	return { entries, components };
 };

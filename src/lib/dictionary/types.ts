@@ -1,12 +1,25 @@
 import type { NonEmpty } from '$lib/utils/types';
 import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
 
+export type StoredData = {
+	entries: StoredDictEntry[];
+	components: ComponentMeta[];
+};
+
+export type DictEntryOrComponent = DictEntry | Component;
+
+export const dictEntryOrComponentEq = (
+	lhs: DictEntryOrComponent,
+	rhs: DictEntryOrComponent
+): boolean =>
+	(lhs.type === 'component' && rhs.type === 'component' && componentEq(lhs, rhs)) ||
+	(lhs.type !== 'component' && rhs.type !== 'component' && dictEntryEq(lhs, rhs));
+
 export type DictEntry = StoredDictEntry & { rank: number };
 
 export type StoredDictEntry = ({ type: 'word' } & Word) | ({ type: 'hanzi' } & Hanzi);
 
-export const dictEntryEq = (lhs: StoredDictEntry, rhs: StoredDictEntry): boolean =>
-	lhs.type === rhs.type && lhs.text === rhs.text;
+export const dictEntryEq = (lhs: DictEntry, rhs: DictEntry): boolean => lhs.rank === rhs.rank;
 
 export const dictEntrySortFrequency = (entry: StoredDictEntry) =>
 	entry.type === 'hanzi' ? entry.charFrequency : entry.wordFrequency;
@@ -49,10 +62,18 @@ export type Hanzi = Common & {
 	components?: NonEmpty<string>;
 };
 
-export type Component = {
+export type ComponentMeta = {
 	text: string;
+	description?: string;
+};
+
+export type Component = ComponentMeta & {
+	type: 'component';
 	characters: string[];
 };
+
+export const componentEq = (lhs: ComponentMeta, rhs: ComponentMeta): boolean =>
+	lhs.text === rhs.text;
 
 /** The role a component plays in a character */
 export type ComponentType =

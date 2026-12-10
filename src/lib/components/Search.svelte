@@ -5,7 +5,7 @@
 		normalizeEnglishSearch,
 		EMPTY_DICTIONARY
 	} from '$lib/dictionary/dictionary';
-	import { type StoredDictEntry, dictEntryEq } from '$lib/dictionary/types';
+	import { type StoredDictEntry, dictEntryEq, type DictEntry } from '$lib/dictionary/types';
 	import { getSearchState, SEARCH_MODES, type SearchMode } from '$lib/state/searchState.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { Search as SearchIcon } from '@lucide/svelte';
@@ -15,7 +15,7 @@
 	const {
 		selected
 	}: {
-		selected: StoredDictEntry | null;
+		selected: DictEntry | null;
 	} = $props();
 
 	let searchInput: HTMLInputElement;
@@ -35,7 +35,7 @@
 			title: string;
 			description: string;
 			short: string;
-			search: (query: string) => StoredDictEntry[];
+			search: (query: string) => DictEntry[];
 			project: (item: StoredDictEntry) => string[];
 			normalize: (text: string) => string;
 		}
@@ -64,15 +64,14 @@
 	const query = $derived(search.query);
 	const mode = $derived(search.mode);
 
-	const results: StoredDictEntry[] = $derived.by(() => {
+	const results: DictEntry[] = $derived.by(() => {
 		const trimmed = query.trim();
 		if (trimmed.length === 0) return [];
 		return PROMPTS[mode].search(trimmed);
 	});
 	const shown = $derived(results.slice(0, MAX_RESULTS));
 
-	const isSelected = (result: StoredDictEntry) =>
-		selected !== null && dictEntryEq(selected, result);
+	const isSelected = (result: DictEntry) => selected !== null && dictEntryEq(selected, result);
 
 	const KEY_DIRECTIONS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 

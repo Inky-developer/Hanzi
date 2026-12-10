@@ -138,7 +138,7 @@ export default (path: string, dictEntries: StoredDictEntry[]): StoredDictEntry[]
 	);
 
 	const start = performance.now();
-	const dictionary = Dictionary.fromStorage(dictEntries);
+	const dictionary = Dictionary.fromStorage({ entries: dictEntries, components: [] });
 	const withSentences = addSentences(sentences, dictionary);
 	console.log(`added examples sentences in ${(performance.now() - start) / 1000} s`);
 	return withSentences;
