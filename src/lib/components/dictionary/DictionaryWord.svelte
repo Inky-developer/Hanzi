@@ -112,12 +112,6 @@
 			</DictionarySection>
 		{/if}
 
-		{#if entry.exampleSentences}
-			<DictionarySection title="Example sentences" fullWidth>
-				<ExampleSentences sentences={entry.exampleSentences} current={entry} />
-			</DictionarySection>
-		{/if}
-
 		{#snippet fallbackComponents(components: NonEmpty<string>)}
 			<DictionarySection title="Components">
 				<SeparatedList items={components}>
@@ -143,6 +137,12 @@
 				{@render fallbackComponents(entry.components)}
 			{/if}
 		{/await}
+
+		{#if entry.exampleSentences}
+			<DictionarySection title="Example sentences" fullWidth>
+				<ExampleSentences sentences={entry.exampleSentences} current={entry} />
+			</DictionarySection>
+		{/if}
 
 		{#if component}
 			<DictionarySection title="Used in">
