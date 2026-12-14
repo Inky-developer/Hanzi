@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { type DictEntry } from '$lib/dictionary/types';
-	import { loadCharStrokes } from '$lib/dictionary/loadDictionary';
-	import CharacterComponents from '$lib/components/dictionary/CharacterComponents.svelte';
-	import Hanzi from '$lib/components/Hanzi.svelte';
-	import DictionarySection from '$lib/components/dictionary/DictionarySection.svelte';
-	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
-	import SeparatedList from '$lib/components/SeparatedList.svelte';
-	import Speaker from '$lib/components/Speaker.svelte';
-	import ExampleSentences from '$lib/components/ExampleSentences.svelte';
-	import DictionaryScaffold from '$lib/components/dictionary/DictionaryScaffold.svelte';
-	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
-	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
-	import type { NonEmpty } from '$lib/utils/types';
-	import ExpandableList from '$lib/components/ExpandableList.svelte';
+	import { type DictEntry } from '#lib/dictionary/types.ts';
+	import { loadCharStrokes } from '#lib/dictionary/loadDictionary.ts';
+	import CharacterComponents from '#lib/components/dictionary/CharacterComponents.svelte';
+	import Hanzi from '#lib/components/Hanzi.svelte';
+	import DictionarySection from '#lib/components/dictionary/DictionarySection.svelte';
+	import ClickableHanziText from '#lib/components/ClickableHanziText.svelte';
+	import SeparatedList from '#lib/components/SeparatedList.svelte';
+	import Speaker from '#lib/components/Speaker.svelte';
+	import ExampleSentences from '#lib/components/ExampleSentences.svelte';
+	import DictionaryScaffold from '#lib/components/dictionary/DictionaryScaffold.svelte';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.js';
+	import DictionaryLink from '#lib/components/DictionaryLink.svelte';
+	import type { NonEmpty } from '#lib/utils/types.ts';
+	import ExpandableList from '#lib/components/ExpandableList.svelte';
 
 	const { entry }: { entry: DictEntry } = $props();
 

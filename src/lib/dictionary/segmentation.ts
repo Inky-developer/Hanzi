@@ -1,5 +1,5 @@
-import { type Dictionary } from '$lib/dictionary/dictionary';
-import type { StoredDictEntry } from '$lib/dictionary/types';
+import { type Dictionary } from '#lib/dictionary/dictionary.ts';
+import type { StoredDictEntry } from '#lib/dictionary/types.ts';
 
 type Edge = { successorIndex: number; cost: number };
 

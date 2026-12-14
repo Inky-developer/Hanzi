@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import Search from '$lib/components/Search.svelte';
+	import Search from '#lib/components/Search.svelte';
 	import { Search as SearchIcon } from '@lucide/svelte';
 	import { afterNavigate } from '$app/navigation';
 	import type { RouteId } from '$app/types';
@@ -15,22 +15,21 @@
 
 	let symbolOfTheDay = $state<string | null>(null);
 	const symbolOfTheDayURL = $derived(
-		symbolOfTheDay !== null ? resolve('/(app)/dict/[word]', { word: symbolOfTheDay }) : resolve('/')
+		symbolOfTheDay !== null ? resolve('/(app)/dict/[word]', { word: symbolOfTheDay }) : resolve('')
 	);
 
 	onMount(() => {
 		symbolOfTheDay = commonHanzi[localDayNumber(new Date()) % commonHanzi.length];
 	});
 
-	const dictionary = { href: resolve('/'), label: 'Dictionary' };
-	const reader = { href: resolve('/segmentation'), label: 'Reader' };
-	const about = { href: resolve('/about'), label: 'About' };
+	const dictionary = { href: resolve(''), label: 'Dictionary' };
+	const reader = { href: resolve('segmentation'), label: 'Reader' };
+	const about = { href: resolve('about'), label: 'About' };
 	const links = [dictionary, reader, about];
 
 	type AppRouteId = Extract<RouteId, `/(app)${string}`>;
 	const activeLinkByRoute: Record<AppRouteId, (typeof links)[number]> = {
 		'/(app)': dictionary,
-		'/(app)/dict': dictionary,
 		'/(app)/dict/[word]': dictionary,
 		'/(app)/segmentation': reader,
 		'/(app)/segmentation/[text]': reader,
@@ -43,7 +42,12 @@
 
 	let dialog: HTMLDialogElement;
 	let search: Search;
-	afterNavigate(() => dialog.close());
+
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
+		return dialog.close();
+	});
 
 	const onKeyDown = (e: KeyboardEvent): void => {
 		if (e.key !== 'k' || !(e.ctrlKey || e.metaKey)) return;

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { segmentText } from '$lib/dictionary/segmentation';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
+	import { segmentText } from '#lib/dictionary/segmentation.ts';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.ts';
+	import DictionaryLink from '#lib/components/DictionaryLink.svelte';
 	import { resolve } from '$app/paths';
-	import { getSegmentationTextState } from '$lib/state/segmentationTextState.svelte';
-	import Speaker from '$lib/components/Speaker.svelte';
+	import { getSegmentationTextState } from '#lib/state/segmentationTextState.svelte.ts';
+	import Speaker from '#lib/components/Speaker.svelte';
 	import { Check as CheckIcon, Clipboard as ClipboardIcon } from '@lucide/svelte';
 
 	const COPIED_FEEDBACK_MS = 1500;

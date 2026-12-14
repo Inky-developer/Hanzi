@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { type ExampleSentence } from '$lib/dictionary/exampleSentence';
-	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
-	import type { DictEntry } from '$lib/dictionary/types';
+	import { type ExampleSentence } from '#lib/dictionary/exampleSentence.ts';
+	import ClickableHanziText from '#lib/components/ClickableHanziText.svelte';
+	import type { DictEntry } from '#lib/dictionary/types.ts';
 	import { SquarePlus as SquarePlusIcon } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { getEmbeddedState } from '$lib/state/embeddedState.svelte.js';
+	import { getEmbeddedState } from '#lib/state/embeddedState.svelte.js';
 
 	const { sentences, current }: { sentences: ExampleSentence[]; current: DictEntry | null } =
 		$props();

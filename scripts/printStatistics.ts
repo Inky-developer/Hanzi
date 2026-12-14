@@ -1,7 +1,7 @@
 /// Collects some statistics, requires preprocess.ts to have been run
 
 import { readFileSync } from 'fs';
-import type { StoredData } from '$lib/dictionary/types';
+import type { StoredData } from '#lib/dictionary/types.ts';
 
 const data: StoredData = JSON.parse(readFileSync('./static/generated/data.json', 'utf8'));
 

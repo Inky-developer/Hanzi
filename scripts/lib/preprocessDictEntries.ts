@@ -1,4 +1,4 @@
-import type { StoredDictEntry, KeyedStrokeData, ComponentMeta } from '$lib/dictionary/types';
+import type { StoredDictEntry, KeyedStrokeData, ComponentMeta } from '#lib/dictionary/types.ts';
 import parseHanzi, { type StrokedComponentMeta, type StrokedDictEntry } from './parseDicts.ts';
 
 export type Result = {

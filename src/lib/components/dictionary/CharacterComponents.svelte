@@ -4,10 +4,10 @@
 		ComponentType,
 		DictEntry,
 		StrokeComponent
-	} from '$lib/dictionary/types';
-	import { componentColor } from '$lib/dictionary/componentColor';
-	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
-	import ClickableHanziText from '$lib/components/ClickableHanziText.svelte';
+	} from '#lib/dictionary/types.ts';
+	import { componentColor } from '#lib/dictionary/componentColor.ts';
+	import DictionaryLink from '#lib/components/DictionaryLink.svelte';
+	import ClickableHanziText from '#lib/components/ClickableHanziText.svelte';
 
 	const { components, current }: { components: StrokeComponent[]; current: DictEntry } = $props();
 

@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 import { readFileSync } from 'fs';
-import { Dictionary } from '$lib/dictionary/dictionary';
+import { Dictionary } from '#lib/dictionary/dictionary.ts';
 
-vi.mock(import('$lib/dictionary/loadDictionary'), () => {
+vi.mock(import('#lib/dictionary/loadDictionary.ts'), () => {
 	return {
 		loadDictionary: async (): Promise<Dictionary> => {
 			return Promise.resolve(

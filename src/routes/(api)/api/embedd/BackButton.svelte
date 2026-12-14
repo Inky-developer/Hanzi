@@ -4,6 +4,7 @@
 
 	let depth = $state(0);
 	afterNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
 		if (navigation.type === 'enter') depth = 0;
 		else if (navigation.type === 'popstate') depth += navigation.delta;
 		else depth += 1;

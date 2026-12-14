@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
 	import type { ComponentProps } from 'svelte';
-	import SeparatedList from '$lib/components/SeparatedList.svelte';
+	import SeparatedList from '#lib/components/SeparatedList.svelte';
 
 	type Props = ComponentProps<SeparatedList<T>>;
 

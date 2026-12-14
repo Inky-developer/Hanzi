@@ -1,6 +1,6 @@
 import { describe, test } from 'vitest';
-import { segmentText as _segmentText } from '$lib/dictionary/segmentation';
-import { loadDictionary } from '$lib/dictionary/loadDictionary';
+import { segmentText as _segmentText } from '#lib/dictionary/segmentation.ts';
+import { loadDictionary } from '#lib/dictionary/loadDictionary.ts';
 
 // https://vitest.dev/guide/benchmarking#module-runner-overhead
 const segmentText = _segmentText;

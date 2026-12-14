@@ -1,4 +1,4 @@
-import type { KeyedStrokeData, StrokeData } from '$lib/dictionary/types';
+import type { KeyedStrokeData, StrokeData } from '#lib/dictionary/types.ts';
 
 export class Strokes {
 	constructor(private readonly strokes: Map<string, StrokeData>) {}

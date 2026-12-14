@@ -1,32 +1,30 @@
 // Taken from https://svelte.dev/docs/kit/service-workers
 // The purpose of this file is to make the website available offline.
 
-// Disables access to DOM typings like `HTMLElement` which are not available
-// inside a service worker and instantiates the correct globals
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
-// Ensures that the `$service-worker` import has proper type definitions
-/// <reference types="@sveltejs/kit" />
-
-import { build, files, version, base, prerendered } from '$service-worker';
-
-// This gives `self` the correct types
-const self = globalThis.self as unknown as ServiceWorkerGlobalScope;
+import { self } from '$app/service-worker';
+import { version } from '$app/env';
+import { immutable, assets, prerendered } from '$app/manifest';
+import { asset, resolve } from '$app/paths';
+import type { Path } from '$app/types';
 
 // Create a unique cache name for this deployment
 const CACHE = `cache-${version}`;
 
-// The fallback URL, used for github pages where non-pre-rendered pages load inside the 404.html
-const FALLBACK = `${base}/404.html`;
+const BASE = resolve('');
 
-const ASSETS = [
-	...build, // the app itself
+// The fallback URL, used for github pages where non-pre-rendered pages load inside the 404.html
+const FALLBACK = `${BASE}404.html`;
+
+const ASSETS: string[] = [
+	...immutable.map((file) => resolve(file.path as Path)), // the Vite output
 	// everything in `static`, except the stroke data which is only needed at build time
-	...files.filter((path) => path !== `${base}/generated/strokes.json`),
+	...assets
+		.filter((file) => file.path !== 'generated/strokes.json')
+		.map((file) => asset(file.path)),
 	// Every prerendered page, except the per-character stroke endpoints which are too many to precache
-	...prerendered.filter((path) => !path.startsWith(`${base}/api/stroke/`)),
+	...prerendered
+		.filter((page) => !page.path.startsWith('api/stroke/'))
+		.map((page) => resolve(page.path)),
 	FALLBACK // The fallback for non-prerendered pages
 ];
 
@@ -61,7 +59,7 @@ self.addEventListener('fetch', (event) => {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
 
-		// `build`/`files` can always be served from the cache
+		// `ASSETS` can always be served from the cache
 		if (ASSETS.includes(url.pathname)) {
 			const response = await cache.match(url.pathname);
 			if (response) {

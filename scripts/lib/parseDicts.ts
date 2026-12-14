@@ -10,9 +10,9 @@ import {
 	type StrokeData,
 	type Word,
 	type ComponentMeta
-} from '$lib/dictionary/types';
+} from '#lib/dictionary/types.ts';
 import readLines from './readLines.ts';
-import { isNonEmpty, type NonEmpty, nonEmpty } from '$lib/utils/types';
+import { isNonEmpty, type NonEmpty, nonEmpty } from '#lib/utils/types.ts';
 
 type StrokedHanzi = Hanzi & { strokeData?: StrokeData };
 

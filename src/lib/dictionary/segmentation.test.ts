@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { segmentText } from '$lib/dictionary/segmentation';
-import { loadDictionary } from '$lib/dictionary/loadDictionary';
+import { segmentText } from '#lib/dictionary/segmentation.ts';
+import { loadDictionary } from '#lib/dictionary/loadDictionary.ts';
 
 describe('segmentation', async () => {
 	const dictionary = await loadDictionary(fetch);

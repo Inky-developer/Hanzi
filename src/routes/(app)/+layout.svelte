@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Header from './Header.svelte';
-	import '$lib/app.css';
+	import '#lib/app.css';
 	import type { LayoutProps } from './$types';
-	import initializeAppState from '$lib/state/initializeAppState.svelte';
+	import initializeAppState from '#lib/state/initializeAppState.svelte.ts';
 
 	let { children, data }: LayoutProps = $props();
 

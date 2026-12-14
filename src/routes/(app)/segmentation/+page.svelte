@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SegmentationPanel from '$lib/components/SegmentationPanel.svelte';
+	import SegmentationPanel from '#lib/components/SegmentationPanel.svelte';
 </script>
 
 <SegmentationPanel />

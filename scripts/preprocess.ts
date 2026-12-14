@@ -7,7 +7,7 @@ import { basename, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { joinExampleSentences, type ExampleSentenceSources } from './lib/joinExampleSentences.ts';
 import preprocessExampleSentences from './lib/preprocessExampleSentences.ts';
-import type { StoredData } from '$lib/dictionary/types';
+import type { StoredData } from '#lib/dictionary/types.ts';
 
 const DOWNLOAD_DIR = 'data/';
 const HANZI_PATH = join(DOWNLOAD_DIR, 'dictionary_char.jsonl');

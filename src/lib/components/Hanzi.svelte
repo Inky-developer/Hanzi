@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { fade, type FadeParams } from 'svelte/transition';
-	import type { StrokeData } from '$lib/dictionary/types';
-	import { loadCharStrokes } from '$lib/dictionary/loadDictionary';
-	import { componentColor } from '$lib/dictionary/componentColor';
+	import type { StrokeData } from '#lib/dictionary/types.ts';
+	import { loadCharStrokes } from '#lib/dictionary/loadDictionary.ts';
+	import { componentColor } from '#lib/dictionary/componentColor.ts';
 
 	type Point = [number, number];
 

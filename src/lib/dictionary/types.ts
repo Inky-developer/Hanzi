@@ -1,5 +1,5 @@
-import type { NonEmpty } from '$lib/utils/types';
-import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
+import type { NonEmpty } from '#lib/utils/types.ts';
+import type { ExampleSentence } from '#lib/dictionary/exampleSentence.ts';
 
 export type StoredData = {
 	entries: StoredDictEntry[];

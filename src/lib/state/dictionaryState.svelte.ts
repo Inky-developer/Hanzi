@@ -1,4 +1,4 @@
-import { Dictionary, EMPTY_DICTIONARY } from '$lib/dictionary/dictionary';
+import { Dictionary, EMPTY_DICTIONARY } from '#lib/dictionary/dictionary.ts';
 
 let dictionaryState = $state.raw(EMPTY_DICTIONARY);
 

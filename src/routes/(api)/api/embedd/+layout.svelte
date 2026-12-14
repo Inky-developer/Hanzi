@@ -1,7 +1,7 @@
 <script lang="ts">
-	import '$lib/theme.css';
+	import '#lib/theme.css';
 	import type { LayoutProps } from './$types';
-	import initializeAppState from '$lib/state/initializeAppState.svelte';
+	import initializeAppState from '#lib/state/initializeAppState.svelte.ts';
 	import BackButton from './BackButton.svelte';
 
 	let { children, data }: LayoutProps = $props();

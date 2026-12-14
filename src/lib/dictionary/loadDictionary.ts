@@ -1,7 +1,7 @@
-import { Dictionary } from '$lib/dictionary/dictionary';
+import { Dictionary } from '#lib/dictionary/dictionary.ts';
 import { asset, resolve } from '$app/paths';
-import { Strokes } from '$lib/dictionary/strokes';
-import type { KeyedStrokeData, StrokeData } from '$lib/dictionary/types';
+import { Strokes } from '#lib/dictionary/strokes.ts';
+import type { KeyedStrokeData, StrokeData } from '#lib/dictionary/types.ts';
 
 let cachedDictionary: Promise<Dictionary> | undefined;
 let cachedStrokes: Promise<Strokes> | undefined;
@@ -9,7 +9,7 @@ const cachedCharStrokes = new Map<string, Promise<StrokeData | undefined>>();
 
 /** Loads the dictionary once and reuses it for all subsequent calls. */
 export const loadDictionary = (fetch: typeof globalThis.fetch): Promise<Dictionary> =>
-	(cachedDictionary ??= fetch(asset('/generated/data.json'))
+	(cachedDictionary ??= fetch(asset('generated/data.json'))
 		.then((resp) => resp.json())
 		.then((data) => Dictionary.fromStorage(data))
 		.catch((error) => {
@@ -18,7 +18,7 @@ export const loadDictionary = (fetch: typeof globalThis.fetch): Promise<Dictiona
 		}));
 
 export const loadStrokes = (fetch: typeof globalThis.fetch): Promise<Strokes> =>
-	(cachedStrokes ??= fetch(asset('/generated/strokes.json'))
+	(cachedStrokes ??= fetch(asset('generated/strokes.json'))
 		.then((resp) => resp.json())
 		.then((data: KeyedStrokeData[]) => Strokes.fromStrokes(data))
 		.catch((error) => {

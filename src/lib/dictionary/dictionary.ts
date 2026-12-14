@@ -7,8 +7,8 @@ import {
 	type StoredData,
 	type ComponentMeta,
 	type DictEntryOrComponent
-} from '$lib/dictionary/types';
-import { isAllHanzi, removeToneMarks } from '$lib/dictionary/pinyin';
+} from '#lib/dictionary/types.ts';
+import { isAllHanzi, removeToneMarks } from '#lib/dictionary/pinyin.ts';
 
 type IndexEntry = { index: number; rankingFactor: number };
 type Index = {

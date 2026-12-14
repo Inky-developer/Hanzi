@@ -1,8 +1,8 @@
 <script lang="ts">
-	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
-	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '$lib/dictionary/types';
-	import { segmentText } from '$lib/dictionary/segmentation';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
+	import DictionaryLink from '#lib/components/DictionaryLink.svelte';
+	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '#lib/dictionary/types.ts';
+	import { segmentText } from '#lib/dictionary/segmentation.ts';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.ts';
 
 	const { text, current }: { text: string; current: DictEntryOrComponent | null } = $props();
 

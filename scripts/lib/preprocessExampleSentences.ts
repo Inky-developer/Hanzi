@@ -1,9 +1,12 @@
-import { EXAMPLE_SENTENCES_PER_ENTRY, type ExampleSentence } from '$lib/dictionary/exampleSentence';
-import type { StoredDictEntry } from '$lib/dictionary/types';
+import {
+	EXAMPLE_SENTENCES_PER_ENTRY,
+	type ExampleSentence
+} from '#lib/dictionary/exampleSentence.ts';
+import type { StoredDictEntry } from '#lib/dictionary/types.ts';
 import { readFileSync } from 'fs';
-import { segmentText } from '$lib/dictionary/segmentation';
-import { Dictionary } from '$lib/dictionary/dictionary';
-import { nonEmpty } from '$lib/utils/types';
+import { segmentText } from '#lib/dictionary/segmentation.ts';
+import { Dictionary } from '#lib/dictionary/dictionary.ts';
+import { nonEmpty } from '#lib/utils/types.ts';
 
 type SegmentedSentence = {
 	segmentation: string[];

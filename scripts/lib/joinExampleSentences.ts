@@ -1,7 +1,7 @@
 import readLines from './readLines.ts';
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import type { ExampleSentence } from '$lib/dictionary/exampleSentence';
+import type { ExampleSentence } from '#lib/dictionary/exampleSentence.ts';
 
 /** Paths to the decompressed Tatoeba exports the example sentences are built from. */
 export type ExampleSentenceSources = {

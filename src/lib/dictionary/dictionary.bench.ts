@@ -1,7 +1,7 @@
 import { describe, test } from 'vitest';
 import { readFileSync } from 'fs';
-import type { StoredData } from '$lib/dictionary/types';
-import { Dictionary } from '$lib/dictionary/dictionary';
+import type { StoredData } from '#lib/dictionary/types.ts';
+import { Dictionary } from '#lib/dictionary/dictionary.ts';
 
 describe('dictionary', async () => {
 	const data: StoredData = JSON.parse(readFileSync('static/generated/data.json', 'utf-8'));

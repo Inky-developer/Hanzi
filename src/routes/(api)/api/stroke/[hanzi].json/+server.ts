@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { error, type RequestHandler } from '@sveltejs/kit';
 import type { EntryGenerator } from './$types';
-import type { KeyedStrokeData } from '$lib/dictionary/types';
-import { loadStrokes } from '$lib/dictionary/loadDictionary';
+import type { KeyedStrokeData } from '#lib/dictionary/types.ts';
+import { loadStrokes } from '#lib/dictionary/loadDictionary.ts';
 
 export const prerender = true;
 

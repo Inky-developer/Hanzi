@@ -1,11 +1,11 @@
-import type { Dictionary } from '$lib/dictionary/dictionary';
-import { SearchState, setSearchState } from '$lib/state/searchState.svelte';
-import { setDictionary } from '$lib/state/dictionaryState.svelte';
-import { EMBEDDED_STATES, setEmbeddedState } from '$lib/state/embeddedState.svelte.js';
+import type { Dictionary } from '#lib/dictionary/dictionary.ts';
+import { SearchState, setSearchState } from '#lib/state/searchState.svelte.ts';
+import { setDictionary } from '#lib/state/dictionaryState.svelte.ts';
+import { EMBEDDED_STATES, setEmbeddedState } from '#lib/state/embeddedState.svelte.js';
 import {
 	SegmentationTextState,
 	setSegmentationTextState
-} from '$lib/state/segmentationTextState.svelte';
+} from '#lib/state/segmentationTextState.svelte.ts';
 
 /**
  * Sets up the context shared by all pages of the app.

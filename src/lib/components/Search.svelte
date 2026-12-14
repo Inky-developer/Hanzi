@@ -4,13 +4,13 @@
 		normalizePinyinSearch,
 		normalizeEnglishSearch,
 		EMPTY_DICTIONARY
-	} from '$lib/dictionary/dictionary';
-	import { type StoredDictEntry, dictEntryEq, type DictEntry } from '$lib/dictionary/types';
-	import { getSearchState, SEARCH_MODES, type SearchMode } from '$lib/state/searchState.svelte';
+	} from '#lib/dictionary/dictionary.ts';
+	import { type StoredDictEntry, dictEntryEq, type DictEntry } from '#lib/dictionary/types.ts';
+	import { getSearchState, SEARCH_MODES, type SearchMode } from '#lib/state/searchState.svelte.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { Search as SearchIcon } from '@lucide/svelte';
-	import { dictionary } from '$lib/state/dictionaryState.svelte';
-	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.ts';
+	import { getEntryURL } from '#lib/state/embeddedState.svelte.js';
 
 	const {
 		selected
@@ -23,7 +23,10 @@
 		searchInput.focus();
 		searchInput.select();
 	};
-	afterNavigate(() => {
+
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		searchInput.select();
 	});
 

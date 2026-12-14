@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '$lib/dictionary/types';
-	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
-	import { getEntryURL } from '$lib/state/embeddedState.svelte.js';
+	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '#lib/dictionary/types.ts';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.js';
+	import { getEntryURL } from '#lib/state/embeddedState.svelte.js';
 	const {
 		text,
 		current,
