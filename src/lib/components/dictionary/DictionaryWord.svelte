@@ -148,7 +148,7 @@
 
 		{#if component}
 			<DictionarySection title="Used in">
-				<ExpandableList items={component.characters}>
+				<ExpandableList items={component.characters} key="components">
 					{#snippet item(character)}
 						<span class="inline-flex items-center gap-1">
 							<DictionaryLink text={character} current={null} />
@@ -160,7 +160,7 @@
 
 		{#if words.length > 0}
 			<DictionarySection title="Words">
-				<ExpandableList items={words}>
+				<ExpandableList items={words} key="words">
 					{#snippet item(word)}
 						<span class="inline-flex items-center gap-1">
 							<DictionaryLink text={word.text} current={entry} />
