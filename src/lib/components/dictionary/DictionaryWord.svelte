@@ -12,11 +12,13 @@
 	import { dictionary } from '$lib/state/dictionaryState.svelte.js';
 	import DictionaryLink from '$lib/components/DictionaryLink.svelte';
 	import type { NonEmpty } from '$lib/utils/types';
+	import ExpandableList from '$lib/components/ExpandableList.svelte';
 
 	const { entry }: { entry: DictEntry } = $props();
 
 	const hanzis = $derived(Array.from(entry.text));
 	const component = $derived(dictionary().lookupComponent(entry.text));
+	const words = $derived(dictionary().getWordsContaining(entry));
 
 	const strokeData = $derived(
 		entry.type === 'hanzi' && entry.components ? loadCharStrokes(entry.text) : undefined
@@ -146,13 +148,25 @@
 
 		{#if component}
 			<DictionarySection title="Used in">
-				<SeparatedList items={component.characters}>
+				<ExpandableList items={component.characters}>
 					{#snippet item(character)}
 						<span class="inline-flex items-center gap-1">
 							<DictionaryLink text={character} current={null} />
 						</span>
 					{/snippet}
-				</SeparatedList>
+				</ExpandableList>
+			</DictionarySection>
+		{/if}
+
+		{#if words.length > 0}
+			<DictionarySection title="Words">
+				<ExpandableList items={words}>
+					{#snippet item(word)}
+						<span class="inline-flex items-center gap-1">
+							<DictionaryLink text={word.text} current={entry} />
+						</span>
+					{/snippet}
+				</ExpandableList>
 			</DictionarySection>
 		{/if}
 	{/snippet}

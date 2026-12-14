@@ -219,6 +219,16 @@ export class Dictionary {
 		});
 		return matches;
 	}
+
+	getWordsContaining(query: DictEntry): DictEntry[] {
+		const result: DictEntry[] = [];
+		this.entries.forEach((item, index) => {
+			if (item.text.includes(query.text) && item.text !== query.text) {
+				result.push({ ...item, rank: index + 1 });
+			}
+		});
+		return result;
+	}
 }
 
 export const EMPTY_DICTIONARY = Dictionary.fromStorage({ entries: [], components: [] });
