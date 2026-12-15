@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '#lib/dictionary/types.ts';
-	import { dictionary } from '#lib/state/dictionaryState.svelte.js';
-	import { getEntryURL } from '#lib/state/embeddedState.svelte.js';
+	import { dictionary } from '#lib/state/dictionaryState.svelte.ts';
+	import { getEntryURL } from '#lib/state/embeddedState.svelte.ts';
+	import { hidePopup, showPopup } from '#lib/state/popupState.svelte.ts';
+
 	const {
 		text,
 		current,
@@ -18,10 +20,22 @@
 			: undefined
 	);
 	const urlText = $derived(entry?.text ?? text);
+
+	let anchorElement: HTMLAnchorElement | null = null;
+	const show = () => {
+		if (anchorElement !== null && entry !== null) {
+			showPopup(anchorElement, entry);
+		}
+	};
 </script>
 
 {#snippet link()}
 	<a
+		bind:this={anchorElement}
+		onpointerenter={show}
+		onpointerleave={hidePopup}
+		onfocusin={show}
+		onfocusout={hidePopup}
 		href={getEntryURL(urlText)}
 		class="text-lg text-ink-600 not-italic underline decoration-ink-600/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-500 dark:text-ink-300 dark:decoration-ink-300/30"
 		>{text}</a
