@@ -1,5 +1,6 @@
 import { type Dictionary } from '#lib/dictionary/dictionary.ts';
 import type { StoredDictEntry } from '#lib/dictionary/types.ts';
+import { splitByHanzi } from '#lib/dictionary/pinyin.ts';
 
 type Edge = { successorIndex: number; cost: number };
 
@@ -111,7 +112,7 @@ export type SegmentationOptions = {
 	 */
 	allowSingleToken?: boolean;
 };
-export const segmentText = (
+const segmentHanzi = (
 	dictionary: Dictionary,
 	text: string,
 	options?: SegmentationOptions
@@ -130,4 +131,20 @@ export const segmentText = (
 	const costs = computeCosts(graph);
 	const path = findPath(costs);
 	return pathToSegments(graph.nodes, path);
+};
+
+export const segmentText = (
+	dictionary: Dictionary,
+	text: string,
+	options?: SegmentationOptions
+): string[] => {
+	const segments = splitByHanzi(text);
+	return segments.flatMap((segment, index) => {
+		const isHanzi = index % 2 === 1;
+		return isHanzi
+			? segmentHanzi(dictionary, segment, options)
+			: segment.length > 0
+				? [segment]
+				: [];
+	});
 };

@@ -3,10 +3,11 @@
 	import { type DictEntryOrComponent, dictEntryOrComponentEq } from '#lib/dictionary/types.ts';
 	import { segmentText } from '#lib/dictionary/segmentation.ts';
 	import { dictionary } from '#lib/state/dictionaryState.svelte.ts';
+	import { splitByHanzi } from '#lib/dictionary/pinyin.ts';
 
 	const { text, current }: { text: string; current: DictEntryOrComponent | null } = $props();
 
-	const components = $derived(text.split(/(\p{Script=Han}+)/u));
+	const components = $derived(splitByHanzi(text));
 </script>
 
 {#each components as component, index (index)}

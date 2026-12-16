@@ -162,4 +162,20 @@ describe('segmentation', async () => {
 		expect(segmentText(dictionary, '')).toEqual([]);
 		expect(segmentText(dictionary, 'a')).toEqual(['a']);
 	});
+
+	test('handles non-hanzi', () => {
+		expect(segmentText(dictionary, '一二三四五lorem ipsum六七八九十')).toMatchInlineSnapshot(`
+			[
+			  "一二",
+			  "三",
+			  "四",
+			  "五",
+			  "lorem ipsum",
+			  "六",
+			  "七",
+			  "八",
+			  "九十",
+			]
+		`);
+	});
 });
