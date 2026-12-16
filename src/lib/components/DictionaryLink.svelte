@@ -27,16 +27,39 @@
 			showPopup(anchorElement, entry);
 		}
 	};
+
+	const handlePointerEnter = (e: PointerEvent) => {
+		if (e.pointerType !== 'touch') {
+			show();
+		}
+	};
+	const handlePointerLeave = (e: PointerEvent) => {
+		if (e.pointerType !== 'touch') {
+			hidePopup();
+		}
+	};
+	const handleFocusIn = () => {
+		if (anchorElement?.matches(':focus-visible')) {
+			show();
+		}
+	};
+	const handleHrefClick = (e: MouseEvent) => {
+		if (e instanceof PointerEvent && e.pointerType === 'touch' && entry !== null) {
+			show();
+			e.preventDefault();
+		}
+	};
 </script>
 
 {#snippet link()}
 	<a
 		bind:this={anchorElement}
-		onpointerenter={show}
-		onpointerleave={hidePopup}
-		onfocusin={show}
+		onpointerenter={handlePointerEnter}
+		onpointerleave={handlePointerLeave}
+		onfocusin={handleFocusIn}
 		onfocusout={hidePopup}
 		href={getEntryURL(urlText)}
+		onclick={handleHrefClick}
 		class="text-lg text-ink-600 not-italic underline decoration-ink-600/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-500 dark:text-ink-300 dark:decoration-ink-300/30"
 		>{text}</a
 	>

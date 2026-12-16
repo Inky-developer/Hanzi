@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { DictEntryOrComponent } from '#lib/dictionary/types.ts';
 	import { getPopupState } from '#lib/state/popupState.svelte.ts';
+	import { getEntryURL } from '#lib/state/embeddedState.svelte.ts';
+	import { afterNavigate } from '$app/navigation';
 
 	const popupState = $derived(getPopupState());
 	let shownEntry = $state.raw<DictEntryOrComponent | null>(null);
@@ -11,10 +13,8 @@
 	let popover: HTMLElement;
 	let currentAnchor: HTMLElement | null = null;
 	$effect(() => {
-		if (popupState !== null || isHovered) {
-			clearTimeout(hidePopupTimeout);
-			hidePopupTimeout = undefined;
-		}
+		clearTimeout(hidePopupTimeout);
+		hidePopupTimeout = undefined;
 
 		if (popupState !== null) {
 			currentAnchor?.style.removeProperty('anchor-name');
@@ -22,19 +22,23 @@
 			currentAnchor.style.setProperty('anchor-name', '--entry-popup');
 			shownEntry = popupState.entry;
 			popover.showPopover();
-		} else if (!isHovered && hidePopupTimeout === undefined) {
+		} else if (!isHovered) {
 			hidePopupTimeout = setTimeout(() => popover.hidePopover(), 250);
 		}
 	});
+
+	afterNavigate(() => {
+		popover.hidePopover();
+	});
 </script>
 
-<div
+<a
 	bind:this={popover}
-	role="tooltip"
 	onpointerenter={() => (isHovered = true)}
 	onpointerleave={() => (isHovered = false)}
 	popover="hint"
-	class="m-0 rounded-sm px-4 py-2 opacity-0 shadow-sm shadow-black transition-[opacity,display,overlay] transition-discrete duration-500 [position-anchor:--entry-popup] [position-area:top] open:opacity-100 starting:open:opacity-0"
+	href={shownEntry ? getEntryURL(shownEntry.text) : undefined}
+	class="entry-popup m-0 rounded-sm px-4 py-2 shadow-sm shadow-black [position-anchor:--entry-popup] [position-area:top]"
 >
 	{#if shownEntry !== null}
 		<div class="flex max-w-xs flex-col gap-1">
@@ -58,6 +62,46 @@
 					{/each}
 				</ul>
 			{/if}
+			<span
+				class="open-hint mt-1 items-center justify-end gap-1 border-t border-paper-500/30 pt-1 text-sm text-ink-600 dark:text-ink-300"
+			>
+				Open entry <span aria-hidden="true">→</span>
+			</span>
 		</div>
 	{/if}
-</div>
+</a>
+
+<style>
+	.entry-popup {
+		opacity: 0;
+	}
+
+	.entry-popup:popover-open {
+		opacity: 1;
+	}
+
+	.open-hint {
+		display: none;
+	}
+
+	@media (hover: none) {
+		.open-hint {
+			display: flex;
+		}
+	}
+
+	@media (hover: hover) {
+		.entry-popup {
+			transition-property: opacity, display, overlay;
+			transition-behavior: allow-discrete;
+			transition-duration: 500ms;
+			transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		@starting-style {
+			.entry-popup:popover-open {
+				opacity: 0;
+			}
+		}
+	}
+</style>
