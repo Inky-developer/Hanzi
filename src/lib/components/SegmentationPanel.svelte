@@ -55,7 +55,7 @@
 				{#if segment.trim().length === 0}
 					{segment}
 				{:else}
-					<span class="mx-[0.3em] inline-block">
+					<span class="mx-[0.2em]">
 						<DictionaryLink text={segment} current={null} showRuby />
 					</span>
 				{/if}
