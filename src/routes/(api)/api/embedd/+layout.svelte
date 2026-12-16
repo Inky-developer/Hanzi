@@ -3,6 +3,7 @@
 	import type { LayoutProps } from './$types';
 	import initializeAppState from '#lib/state/initializeAppState.svelte.ts';
 	import BackButton from './BackButton.svelte';
+	import EntryInfoPopup from '#lib/components/dictionary/EntryInfoPopup.svelte';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -14,6 +15,8 @@
 </svelte:head>
 
 <div class="flex flex-col text-paper-800 antialiased dark:text-paper-100">
+	<EntryInfoPopup />
+
 	<div>
 		<BackButton />
 	</div>
